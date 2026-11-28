@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" data-page="admin/course-leads.html">
+<head>
+  <meta charset="utf-8">
+  <title>课程负责人管理｜未来学习中心原型</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/course-design.css">
+</head>
+<body>
+  <main>
+    <h1>课程负责人管理</h1>
+    <p>X25（名单数据源）未到位时由中心管理员手工授予；课程一旦进入同步，手工授权在第一次同步时收回。</p>
+    <p>有隔离条目的课程只增不撤，等下一份完整快照；不可归属的隔离条目使该快照对所有课程只增不撤（设计 §6.4.7.3）。</p>
+    <div id="lead-notice" role="status" aria-live="polite"></div>
+    <section id="lead-list" aria-label="课程负责人列表"></section>
+    <section id="op" aria-label="授予与收回课程负责人" hidden></section>
+    <section id="sync-results" aria-label="同步隔离区"></section>
+  </main>
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/pages-data.js"></script>
+  <script src="../assets/js/accounts.js"></script>
+  <script src="../assets/js/guard.js"></script>
+  <script src="../assets/js/feedback.js"></script>
+  <script src="../assets/js/seeds.js"></script>
+  <script src="../assets/js/data/course-design.js"></script>
+  <script src="../assets/js/course-design.js"></script>
+  <script src="../assets/js/pages/course-leads.js"></script>
+</body>
+</html>

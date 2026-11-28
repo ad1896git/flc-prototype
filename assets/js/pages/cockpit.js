@@ -1,6 +1,22 @@
 window.FLC = window.FLC || {};
 (function (FLC) {
   'use strict';
+  // Input rows are already frozen per offering; never combine objectives across versions.
+  function aggregate(rows, courseIds, termId, metricCode) {
+    const classes = rows.filter(row => courseIds.includes(row.course_id) && row.term_id === termId && row.metric_code === metricCode);
+    const totals = classes.reduce((sum, row) => {
+      const weight = row.denominator;
+      if (weight > 0) {
+        // Summing numerators equals denominator-weighted rates, without a floating-point round trip.
+        sum.weighted += row.numerator;
+        sum.denominator += weight;
+      }
+      return sum;
+    }, { weighted: 0, denominator: 0 });
+    return { numerator: totals.weighted, denominator: totals.denominator,
+      value: totals.denominator > 0 ? totals.weighted / totals.denominator : null };
+  }
+  FLC.cockpitDesign = { aggregate };
   document.addEventListener('DOMContentLoaded', function () {
     const path = 'admin/cockpit.html';
     if (FLC.guard.decide(path, FLC.guard.currentAccount()).action !== 'allow') return;
@@ -9,7 +25,59 @@ window.FLC = window.FLC || {};
     const list = document.getElementById('list-view');
     const op = document.getElementById('op');
     const account = FLC.guard.currentAccount();
-    if (account.roles.some(entry => entry.role === 'leader')) {
+    const admin = account.roles.some(entry => entry.role === 'center_admin');
+    const leader = !admin && account.roles.some(entry => entry.role === 'leader');
+    const leadOnly = !admin && !leader;
+    const designData = FLC.data.courseDesign;
+    const designRoot = document.getElementById('design-metrics');
+    let termId = designData.terms[0].id;
+    const metrics = [
+      { code: 'design.task_probe_coverage', name: '任务—探针关联率',
+        definition: '按教学班计算：学期末有绑定的教学班中，关联了探针的已发布任务 ÷ 已发布任务；按教学班的已发布任务数加权汇总到课程。' },
+      { code: 'design.objective_evidence_coverage', name: '目标证据覆盖率',
+        definition: '按教学班计算：该班学期末绑定版本的目标中，至少有一个已发布任务关联、且该任务有结构化证据留存的目标 ÷ 该版本的目标数；按教学班的目标数加权汇总到课程。' }
+    ];
+    function designReport() {
+      const actor = FLC.guard.currentAccount();
+      const courses = designData.courses.filter(row => !leadOnly || FLC.courseDesign.canManage(actor, row.id));
+      const groups = leader ? [{ name: '全校聚合', ids: courses.map(row => row.id) }] :
+        courses.map(row => ({ name: row.name, ids: [row.id], id: row.id }));
+      const code = value => '<small class="flc-code">' + esc(value) + '</small>';
+      designRoot.innerHTML = '<h2>课程设计指标</h2><p><strong>第二期 2C 起计算（2A 起产生数据）</strong></p>' +
+        '<p>虚构期末聚合快照，不从当前任务实时计算。口径版本 v1.4；质量 A（系统自动采集，演示值）。' +
+        '分子与分母为任务数或目标数，不是学生人数；本区仅显示课程级结果，领导仅见全校聚合。</p>' +
+        '<label for="design-term">统计学期</label><select id="design-term">' + designData.terms.map(row =>
+          '<option value="' + esc(row.id) + '"' + (row.id === termId ? ' selected' : '') + '>' + esc(row.name) + '</option>').join('') + '</select>' +
+        '<details><summary>口径说明（设计 §6.18.1）</summary>' + metrics.map(metric => '<p>' + esc(metric.name) + ' ' +
+          code(metric.code) + '：' + esc(metric.definition) + '</p>').join('') +
+        '<p>学期区间为 Asia/Shanghai 的起始日零时至结束日次日零时的半开区间。按绑定历史取学期末仍开放的版本，无绑定的班不进入分母。' +
+        '任务取学期末之前最后一条状态日志，已发布 ' + code('published') + ' 或已结束 ' + code('closed') +
+        '；结构化证据要求至少一条提交时间不晚于学期末。</p>' +
+        '<p>期中换绑的旧目标按编号对齐到期末版本，期末版本不存在的编号不计；目标键为 ' + code('(design_id, objective_code)') +
+        '，不跨版本合并目标。各班先计算比例，再分别以已发布任务数、目标数加权；分母为零显示“不适用”。' +
+        '不同学期分开汇总；全校聚合继续按相同分母加权。</p></details>' +
+        (groups.length ? groups.map(group => '<section class="flc-card"><h3>' + esc(group.name) + (group.id ? ' ' + code(group.id) : '') +
+          '</h3><div class="analytics-grid">' + metrics.map(metric => {
+            const result = aggregate(designData.metricValues, group.ids, termId, metric.code);
+            return '<article><h4>' + esc(metric.name) + ' ' + code(metric.code) + '</h4><p class="analytics-value">' +
+              esc(result.value === null ? '不适用' : (result.value * 100).toFixed(1) + '%') + '</p><p>' +
+              esc(result.value === null ? '分母为零：该学期没有可计入的期末快照。' :
+                '加权分子 / 分母：' + result.numerator + ' / ' + result.denominator) + '</p></article>';
+          }).join('') + '</div></section>').join('') : '<p>暂无本人负责课程的指标。</p>');
+      document.getElementById('design-term').addEventListener('change', function (event) {
+        termId = event.target.value;
+        designReport();
+        document.getElementById('design-term').focus();
+      });
+    }
+    designReport();
+    if (leadOnly) {
+      document.getElementById('page-note').textContent = '仅展示本人负责课程的两项课程设计指标。';
+      list.hidden = true;
+      op.hidden = true;
+      return;
+    }
+    if (leader) {
       document.getElementById('page-note').textContent = '校院领导只看聚合指标，不能下钻到个人';
     }
     // Query the full partition before applying any display filter.

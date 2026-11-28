@@ -1,0 +1,15 @@
+/* 页面布局沿用 base.css 的令牌与组件。 */
+#design-page { display: grid; gap: var(--flc-s4); }
+#design-page h2 { margin-top: 0; }
+#design-page .flc-card + .flc-card { margin-top: 0; }
+#design-page form > label { display: block; margin-block: var(--flc-s3); }
+#design-page select, #design-page input:not([type="checkbox"]), #design-page textarea { width: 100%; }
+#design-page .flc-actions label { min-width: 180px; }
+.design-offerings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--flc-s4); margin-top: var(--flc-s4); }
+.design-offering { padding: var(--flc-s4); border: 1px solid var(--flc-border); border-radius: var(--flc-radius-sm); }
+.design-anchors { padding-left: var(--flc-s5); }
+.design-anchors > li { padding-block: var(--flc-s3); border-bottom: 1px solid var(--flc-border); }
+#design-page details { margin-block: var(--flc-s2); }
+#design-page summary { cursor: pointer; }
+#design-page .design-warning { display: flex; align-items: baseline; gap: var(--flc-s2); }
+#design-page pre { max-height: 32rem; overflow: auto; }

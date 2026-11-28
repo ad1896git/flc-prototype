@@ -26,7 +26,72 @@ window.FLC = window.FLC || {};
         { text: '第二段：在“我的任务”按刚才的唯一标题找到刚发布的任务，查看鼓励级徽章，点标题打开任务详情。', account: 'stu-01', start: 'student/tasks.html' },
         { text: '第三段：从任务列表再次打开刚发布的同一任务，在第 1 题内嵌学伴完成有效尝试：' + attempt + ' 然后点“提示 1/3”，等回答完成。随后点“去提交”，填写正文，AI 声明选“使用”，核对平台预填工具、版本和用途，补齐使用阶段、验证方式，点“提交并保存声明”。', account: 'stu-01', start: 'student/tasks.html' },
         { text: '第四段：教学班选示例课程、学生选 stu-01，在“任务”下拉框选刚发布的唯一标题。查看学伴和提交泳道，点证据事件查看详情；需要查看正文时先阅读审计提示并确认。', account: 'tch-01', start: 'teacher/evidence-timeline.html?offering=off-demo&student=stu-01' }],
-      expect: '第一段：保存草稿也会让 policy_version 加 1（策略变化时，见 decisions/05.md），发布后学生可见。第二段：同一任务出现在我的任务。第三段：内嵌学伴保留提示，提交成功显示版本及声明回执。第四段：选中刚发布的同一任务后可见 stu-01 的学伴和提交证据。'
+      expect: '第一段：保存草稿也会让 policy_version 加 1（策略变化时，见 DECISIONS.md §05），发布后学生可见。第二段：同一任务出现在我的任务。第三段：内嵌学伴保留提示，提交成功显示版本及声明回执。第四段：选中刚发布的同一任务后可见 stu-01 的学伴和提交证据。'
+    },
+    {
+      id: 'F3', title: '课程设计导入 → 发布 → 绑定 → 任务探针 → 学生课程目标',
+      account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset,
+        { text: '第一段（课程负责人 crs-01）：导入来源选 sample-v2，点“校验并生成草稿”。核对目标、核心任务、模块、活动、探针及来源片段，逐项勾选两条 warning：`hours.hours_total`、`course.name`，点“确认并发布”。查看发布回执中待绑定的 off-demo-b，点“模拟后台扫描”（3 秒后也会自动扫描一次）。off-demo 仍绑定 v1；在它的换绑表单选 v2，填写原因“演示新课程设计”，点“换绑”。段间不要重置。', account: 'crs-01', start: 'teacher/course-design.html' },
+        { text: '第二段（任课教师 tch-01）：打开预置草稿 task-design-draft，核对旧探针和“课程设计已更新，请重新选择探针”提示。先选 v2 的模块，再选该模块评价探针，查看目标类别和原文，记下任务标题及目标。保留其余预置合法字段，点“保存草稿”，再点“发布”。', account: 'tch-01', start: 'teacher/task-editor.html?id=task-design-draft' },
+        { text: '第三段（学生 stu-01）：打开同一个已发布任务，核对“本任务对应的课程目标”的代码、类别和原文，与教师刚选探针对应的目标一致。', account: 'stu-01', start: 'student/task.html?id=task-design-draft' }],
+      expect: '第一段：草稿 `draft` 经全部 warning 确认后为已发布 `published`；回执保留发布时待绑定清单，扫描后 off-demo-b 绑定 v2，已有绑定的 off-demo 不自动改变，手工换绑后才为 v2。第二段：草稿重选探针并发布成功。第三段：学生只看到任务关联的目标，不展示完整课程设计。'
+    },
+    {
+      id: 'C01', title: '导入被拒：sample-bad 违规列表', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset, '导入来源选 sample-bad，点“校验并生成草稿”，逐条查看违规的规则、路径和说明；返回版本列表核对没有生成新版本。'],
+      expect: '导入拒绝 `COURSE_DESIGN_INVALID`；违规列表含分值合计 95 `score_sum`、目标 O6 未覆盖 `coverage`、必需字段为推断值 `status`，并显示各项 `rule`、`path` 与说明。'
+    },
+    {
+      id: 'C02', title: 'warning 未全部确认不能发布', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset, '导入 sample-v2。先不勾选 warning，观察“确认并发布”禁用；只勾选一项，核对仍有 1 条未确认；再勾选另一项，核对按钮可用。取消任意一项再次观察，最后全部勾选并发布。'],
+      expect: '两条 warning `hours.hours_total`、`course.name` 未全部确认时按钮禁用，状态保持草稿 `draft`；全部确认后发布成功为已发布 `published`，回执列出两项确认。'
+    },
+    {
+      id: 'C03', title: '版本差异与探针候选匹配', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset, '导入 sample-v2，回到版本列表，在“版本差异”选择旧版本 v1、新版本 v2，点“查看差异”。展开目标、核心任务、模块、探针的新增、删除、修改与完整前后字段，查看探针候选匹配。'],
+      expect: '显示 1 条目标修改、1 个新增模块及探针变化；候选匹配 `candidate_matches` 按模块序号、探针类型和同类型内次序给出。页面注明仅供参考，不自动改写任务。'
+    },
+    {
+      id: 'C04', title: '换绑拒绝：同一版本、学期结束与并发冲突', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset, '在 off-demo 的换绑表单选当前 v1，填原因并点“换绑”；在已结束学期的 off-demo-old 表单选 v1，填原因并点“换绑”。',
+        '导入 sample-v2，全部确认 warning 并发布。off-demo 的目标版本默认选中 v2，不改下拉框，填原因，点“模拟并发换绑”。核对当前绑定与历史：模拟另一位操作者的第一次换绑已生效，第二次提交仍带旧绑定标识。'],
+      expect: '依次显示同一版本 `COURSE_DESIGN_REBIND_NOOP`、已结束学期 `COURSE_DESIGN_TERM_ENDED`、旧预期绑定 `expected_binding_id` 冲突 `COURSE_DESIGN_BINDING_CONFLICT`。并发模拟中的第一次换绑已把 off-demo 改为 v2，冲突不撤销该次变更。'
+    },
+    {
+      id: 'C05', title: '换绑后草稿重选探针，已发布任务不变', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset,
+        { text: '第一段（课程负责人 crs-01）：导入 sample-v2，全部确认 warning 并发布。在 off-demo 的表单选 v2，填写原因并换绑，查看需要重选探针的草稿列表。段间不要重置。', account: 'crs-01', start: 'teacher/course-design.html' },
+        { text: '第二段（任课教师 tch-01）：先尝试直接发布旧草稿，查看冲突；再选当前 v2 模块及探针，保存草稿并发布。', account: 'tch-01', start: 'teacher/task-editor.html?id=task-design-draft' },
+        { text: '第三段（任课教师 tch-01）：查看原有已发布任务 task-encouraged 的课程设计区，核对仍显示 v1、原探针与目标，关联字段冻结。', account: 'tch-01', start: 'teacher/task-editor.html?id=task-encouraged' },
+        { text: '第四段（学生 stu-01）：查看原有任务的目标，核对仍来自 v1。', account: 'stu-01', start: 'student/task.html?id=task-encouraged' }],
+      expect: '旧探针草稿提示重新选择，直接发布返回 `COURSE_DESIGN_BINDING_CONFLICT`，重选后可发布；原已发布任务的绑定、探针及学生目标不变，设计字段冻结 `TASK_DESIGN_FROZEN`。'
+    },
+    {
+      id: 'C06', title: '任课教师只读本班绑定及任务引用版本', account: 'crs-01', start: 'teacher/course-design.html',
+      steps: [reset,
+        { text: '第一段（课程负责人 crs-01）：导入 sample-v2，记下地址中 id 的值（后续都用这个实际值）。先保持草稿。段间不要重置。', account: 'crs-01', start: 'teacher/course-design.html' },
+        { text: '第二段（任课教师 tch-01）：当前绑定 v1 可读。在本页地址末尾加 &id=刚记下的实际值，查看草稿被拒。', account: 'tch-01', start: 'teacher/offering-design.html?offering=off-demo' },
+        { text: '第三段（课程负责人 crs-01）：从版本列表打开刚才的 v2 草稿，全部确认 warning 并发布；可以扫描，但不要手工换绑 off-demo。', account: 'crs-01', start: 'teacher/course-design.html' },
+        { text: '第四段（任课教师 tch-01）：再次在本页地址加 &id=同一个实际值，核对已发布但本班未绑定、任务未引用的 v2 仍不可读；移除 id 参数后 v1 可读。点“查看完整文档（写入审计）”，核对无大纲全文。', account: 'tch-01', start: 'teacher/offering-design.html?offering=off-demo' }],
+      expect: '草稿和本班未引用的已发布版本均显示“未找到”；本班当前绑定 v1 可读且只读。完整文档去掉 `_meta.text`，读取写审计。'
+    },
+    {
+      id: 'C07', title: '中心管理员授予负责人、同步管理拒绝与隔离区', account: 'ctr-01', start: 'admin/course-leads.html',
+      steps: [reset, '在 course-free 点“授予 / 收回”，对象选演示课程负责人甲 crs-01，点“手工授予”，核对列表新增手工来源；点“收回”核对移除。',
+        { text: '打开已同步的 course-sync，选择 crs-01 并点“手工授予”，再对现有同步负责人点“收回”。返回列表查看同步隔离区的三条虚构结果。', account: 'ctr-01', start: 'admin/course-leads.html?course=course-sync#op' }],
+      expect: '未同步课程可授予、收回并写入审计；已同步课程两项操作均拒绝 `COURSE_LEAD_SYNC_MANAGED`。隔离区展示只增不撤 `partial`、来源冲突 `source_conflict`、不可归属 `unattributed` 及说明。'
+    },
+    {
+      id: 'C08', title: '任务卡建议不建议边界等级', account: 'tch-01', start: 'teacher/task-editor.html?offering=off-demo',
+      steps: [reset, '在课程设计区选择模块及探针；查看 AI 任务卡建议的策略选择，保留默认（学时最多的策略）或另选，记下当前边界等级。点“AI 任务卡建议”，核对依据中的目标、模块、策略、探针类型、评价依据和映射表版本。',
+        '点“确认应用到表单”，核对只填入学习场景、ICAP 目标和证据要求，边界等级仍由教师设置。清空模块选择，填写课程目标与场景，再生成一次，查看原路径的建议依据。'],
+      expect: '建议仅含学习场景 `scene`、ICAP 目标 `icap_target`、证据要求 `evidence_required`；边界等级 `ai_boundary` 不属于建议。禁止清单与任务规则的上限单列显示；确认应用只改表单，仍需保存或发布。'
+    },
+    {
+      id: 'C09', title: '课程负责人驾驶舱只看本课程两项指标', account: 'crs-01', start: 'admin/cockpit.html',
+      steps: [reset, '查看驾驶舱的课程与学期分组、分子分母及口径说明；核对只有 course-demo，没有 course-free、course-sync，也没有旧指标目录查询和个人下钻。'],
+      expect: '只展示本课程的任务—探针关联率 `design.task_probe_coverage`、目标证据覆盖率 `design.objective_evidence_coverage`。数值为虚构期末快照，按班级分母加权、按学期分开；界面说明 2A 产生数据、2C 计算，不表示实时计算或个人目标达成度。'
     },
     {
       id: 'S01', title: '签到失败：还没到签到时间', account: 'stu-01',

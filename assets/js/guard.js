@@ -2,7 +2,7 @@ window.FLC = window.FLC || {};
 (function (FLC) {
   'use strict';
   const LATER_FR = Object.freeze([
-    'FR-18', 'FR-21', 'FR-23', 'FR-24', 'FR-25', 'FR-26', 'FR-30', 'FR-31', 'FR-32'
+    'FR-18', 'FR-21', 'FR-23', 'FR-24', 'FR-25', 'FR-26', 'FR-30', 'FR-31', 'FR-32', 'FR-37', 'FR-38'
   ]);
   const APP_NAMES = Object.freeze({ student: '学生端', teacher: '教师端', admin: '管理端' });
   const ANNO_KEY = 'flc.ui.annotations';

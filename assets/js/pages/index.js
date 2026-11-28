@@ -162,6 +162,8 @@ window.FLC = window.FLC || {};
       const page = FLC.PAGES.find(item => item.path === target.start.split(/[?#]/)[0]);
       return Boolean(account && page && FLC.guard.canAccess(page, account) === shouldAllow);
     }
+    // Escape all text before formatting the inline design codes used by routes.
+    const routeText = text => escape(text).replace(/`([^`]+)`/g, '<small class="flc-code">$1</small>');
     function openButton(target, routeIndex, stepIndex) {
       const account = FLC.ACCOUNTS.find(item => item.id === target.account);
       const label = account ? account.name + '（' + account.id + '）' : target.account;
@@ -171,8 +173,8 @@ window.FLC = window.FLC || {};
     }
     routesRoot.setAttribute('aria-labelledby', 'demo-routes-title');
     routesRoot.innerHTML = '<h2 id="demo-routes-title">演示路线</h2>' +
-      '<p>每条路线单独从重置开始。先点上方“重置演示数据”，再用卡片按钮进入；F2 段间不重置，可回评审工具继续下一段。</p>' +
-      [['F', '核心流程'], ['S', '关键状态']].map(([prefix, title]) =>
+      '<p>每条路线单独从重置开始。先点上方“重置演示数据”，再用卡片按钮进入；F2、F3 及分段 C 路线段间不重置，可回评审工具继续下一段。</p>' +
+      [['F', '核心流程'], ['S', '关键状态'], ['C', '课程设计']].map(([prefix, title]) =>
         '<section aria-labelledby="routes-' + escape(prefix) + '"><h3 id="routes-' + escape(prefix) + '">' +
         escape(title) + '</h3><div class="demo-route-grid">' + routes.map((route, routeIndex) => {
           if (!route.id.startsWith(prefix)) return '';
@@ -186,10 +188,10 @@ window.FLC = window.FLC || {};
             '<p>账号：' + escape(account ? account.name : '账号不存在') + ' <span class="flc-code">' +
             escape(route.account) + '</span></p>' + openButton(route, routeIndex) +
             '<p class="demo-route-start">起始页面：<code>' + escape(route.start) + '</code></p><ol>' +
-            route.steps.map((step, stepIndex) => '<li>' + escape(typeof step === 'string' ? step : step.text) +
+            route.steps.map((step, stepIndex) => '<li>' + routeText(typeof step === 'string' ? step : step.text) +
               (typeof step === 'object' && step.account ? '<div class="demo-route-action">' +
                 openButton(step, routeIndex, stepIndex) + '</div>' : '') + '</li>').join('') +
-            '</ol><h5>预期结果</h5><p>' + escape(route.expect) + '</p></article>';
+            '</ol><h5>预期结果</h5><p>' + routeText(route.expect) + '</p></article>';
         }).join('') + '</div></section>'
       ).join('');
     routesRoot.addEventListener('click', function (event) {

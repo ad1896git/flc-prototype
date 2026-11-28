@@ -58,7 +58,44 @@ window.FLC = window.FLC || {};
       { ok: true, violations };
   }
 
-  function save(prev, next, { reason, floorRules = [], offering, now } = {}) {
+  function designFields(prev, next, context, now) {
+    const fail = (code, message) => ({ ok: false, code, message });
+    const keys = ['design_binding_id', 'design_id', 'course_probe_id', 'first_published_at'];
+    const frozen = prev && (prev.first_published_at || prev.status !== 'draft');
+    if (frozen) {
+      if (next.status === 'draft') return fail('TASK_STATUS_REGRESSION', '发布过的任务不能回到草稿');
+      if (keys.some(key => (prev[key] ?? null) !== (next[key] ?? null))) {
+        return fail('TASK_DESIGN_FROZEN', '发布后冻结');
+      }
+      return { ok: true, task: next };
+    }
+    const task = { ...next };
+    if (context) {
+      const { state, binding } = context;
+      const changed = ['design_binding_id', 'design_id', 'course_probe_id'].some(key => (prev?.[key] ?? null) !== (task[key] ?? null));
+      if (state.needs_reselect && (task.status !== 'draft' || changed)) {
+        return fail('COURSE_DESIGN_BINDING_CONFLICT', '课程设计已更新，请重新选择探针');
+      }
+      if (task.course_probe_id) {
+        if (!state.binding || state.binding.offering_id !== task.offering_id || state.binding.design_id !== task.design_id || !state.probe) {
+          return fail('TASK_PROBE_NOT_IN_BINDING', '任务选择的探针不属于该任务的绑定版本');
+        }
+      } else {
+        task.design_binding_id = task.status === 'draft' ? null : (binding?.id || null);
+        task.design_id = task.status === 'draft' ? null : (binding?.design_id || null);
+        task.course_probe_id = null;
+      }
+    }
+    if (now !== undefined) {
+      task.first_published_at = task.status !== 'draft' ? new Date(now).toISOString() : null;
+    }
+    return { ok: true, task };
+  }
+
+  function save(prev, next, { reason, floorRules = [], offering, now, design } = {}) {
+    const designResult = designFields(prev, next, design, now);
+    if (!designResult.ok) return designResult;
+    next = designResult.task;
     const result = validate(next, floorRules, offering);
     if (!result.ok) return result;
     const boundaryChanged = !!prev && prev.ai_boundary !== next.ai_boundary;
@@ -83,8 +120,9 @@ window.FLC = window.FLC || {};
     return save(prev, { ...next, status: 'published' }, opts);
   }
 
-  function close(task) {
-    return { ok: true, task: { ...JSON.parse(JSON.stringify(task)), status: 'closed' }, notifyStudents: false };
+  function close(task, opts) {
+    const result = designFields(task, { ...task, status: 'closed' }, opts?.design, opts?.now);
+    return result.ok ? { ok: true, task: JSON.parse(JSON.stringify(result.task)), notifyStudents: false } : result;
   }
 
   function newTaskId(now) {
@@ -116,6 +154,61 @@ window.FLC = window.FLC || {};
     return { ok: true };
   }
 
+  function suggestionStrategies(activities, moduleSeq) {
+    const hours = new Map();
+    activities.filter(item => String(item.module_seq) === String(moduleSeq) && item.strategy).forEach(item => {
+      hours.set(item.strategy, (hours.get(item.strategy) || 0) + (Number(item.hours) || 0));
+    });
+    return Array.from(hours, ([strategy, hours]) => ({ strategy, hours })).sort((a, b) => b.hours - a.hours);
+  }
+
+  // Deterministic demonstration only: evidence text is mapped to the five existing evidence kinds.
+  function suggestTaskCard({ binding, design, module, probes = [], objectives = [], strategy, mapping,
+    goal = '', sceneText = '', course_probe_id = null, usable = true }) {
+    const row = mapping.rows.find(item => item.strategy === strategy);
+    const fromDesign = !!(usable && binding && design && design.status !== 'retired' && module && row && objectives.length);
+    if (!fromDesign && (!goal.trim() || !sceneText.trim())) {
+      return { ok: false, message: '请填写课程目标和场景后重新生成。' };
+    }
+    const text = fromDesign ? probes.map(item => item.evidence).join('；') : goal + '；' + sceneText;
+    const evidence = [
+      ['start', /起点|已有|前测|需求|量程|频率|验收条件/],
+      ['process', /过程|记录|步骤|分工|修订|追溯|对照|采样|复测/],
+      ['product', /成果|作品|演示|结果|完整|报告|装置/],
+      ['reflection', /反思|解释|比较|取舍|回应|理解|质疑/],
+      ['ai_use', /AI|人工智能|工具使用/i]
+    ].filter(([, pattern]) => pattern.test(text)).map(([kind]) => kind);
+    const fallbackScene = /协作|研讨|小组/.test(sceneText) ? 'collab' : /实践|实验|工作台/.test(sceneText) ? 'practice' :
+      /指导|辅导/.test(sceneText) ? 'guidance' : /成长/.test(sceneText) ? 'growth' : 'self_study';
+    return { ok: true, source: fromDesign ? 'course_design' : 'manual',
+      scene: fromDesign ? row.scene : fallbackScene,
+      icap_target: fromDesign ? row.icap_target : fallbackScene === 'collab' ? 'interactive' : 'constructive',
+      evidence_required: evidence.length ? evidence : ['product'],
+      snapshot: { design_binding_id: binding?.id || null, design_id: binding?.design_id || null,
+        module_seq: module?.seq ?? null, course_probe_id, strategy: strategy || null, mapping_version: mapping.version },
+      basis: fromDesign ? { module: module.name, strategy, probes: probes.map(item => ({ id: item.id,
+        probe_type: item.probe_type, evidence: item.evidence })), objectives: objectives.map(item => item.text) } :
+        { goal, sceneText } };
+  }
+
+  function suggestionIsCurrent(draft, context) {
+    const snapshot = draft.snapshot;
+    return snapshot.design_binding_id === (context.binding?.id || null) &&
+      snapshot.design_id === (context.binding?.design_id || null) &&
+      (draft.source !== 'course_design' || (context.design?.status !== 'retired' && context.usable !== false)) &&
+      snapshot.module_seq === (context.module?.seq ?? null) &&
+      snapshot.course_probe_id === (context.course_probe_id || null) &&
+      snapshot.strategy === (context.strategy || null) && snapshot.mapping_version === context.mapping.version;
+  }
+
+  // Reuse validation so the suggestion panel cannot introduce a separate boundary policy.
+  function boundaryCeiling(task, floorRules, offering) {
+    return FLC.boundary.LEVELS.slice().reverse().find(level => !validate({ ...task,
+      ai_boundary: level, companion_mode: defaultMode(level) }, floorRules, offering).violations
+      .some(item => item.field === 'ai_boundary'));
+  }
+
   FLC.taskEditor = { allowedModes, defaultMode, validate, save, publish, close,
-    newTaskId, nextProblemId, canBindAgent, validateUpload };
+    newTaskId, nextProblemId, canBindAgent, validateUpload, suggestionStrategies, suggestTaskCard,
+    suggestionIsCurrent, boundaryCeiling };
 })(window.FLC);

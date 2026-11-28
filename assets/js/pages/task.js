@@ -20,6 +20,11 @@ window.FLC = window.FLC || {};
     const label = (labels, code) => esc(labels[code] || code) + ' <small class="flc-code">' + esc(code) + '</small>';
     const list = (values, labels) => values.length ? '<ul>' + values.map(value => '<li>' + label(labels, value) + '</li>').join('') + '</ul>' : '<p>未设置</p>';
     const forbidden = task.ai_boundary === 'forbidden';
+    const categories = { cognitive: '认知', values: '价值', generic: '通用' };
+    const goals = task.course_probe_id ? FLC.courseDesign.taskDesignState(task).objectives : [];
+    const goalsHtml = goals.length ? '<section class="flc-card"><h2>本任务对应的课程目标</h2><ul>' +
+      goals.map(item => '<li><small class="flc-code">' + esc(item.code) + '</small> · ' +
+        label(categories, item.category) + '<p class="task-text">' + esc(item.text) + '</p></li>').join('') + '</ul></section>' : '';
     const problems = (task.problems || []).slice().sort((a, b) => a.seq - b.seq);
     let handle = null, selectedId = null;
     document.querySelector('main > h1').textContent = task.title;
@@ -31,7 +36,7 @@ window.FLC = window.FLC || {};
       '<h3>证据要求</h3>' + list(task.evidence_required || [], evidence) +
       '<h3>允许的提交形式</h3>' + list(task.alt_submission_formats && task.alt_submission_formats.length ?
         task.alt_submission_formats : ['report'], FLC.submission.LABELS.formats) + '</section>' +
-      '<section class="flc-card task-problems" aria-label="任务题目"><h2>题目</h2>' +
+      goalsHtml + '<section class="flc-card task-problems" aria-label="任务题目"><h2>题目</h2>' +
       (problems.length > 1 ? '<div class="task-problem-picker" role="group" aria-label="切换题目">' + problems.map(problem =>
         '<button type="button" class="flc-secondary" data-problem="' + esc(problem.id) + '" aria-pressed="false">第 ' +
         esc(problem.seq) + ' 题</button>').join('') + '</div>' : '') +

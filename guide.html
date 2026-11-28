@@ -193,6 +193,7 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
         <li><a href="#feedback"><span class="num">5</span>如何提意见</a></li>
         <li><a href="#s6"><span class="num">6</span>评审工具页</a></li>
         <li><a href="#s7"><span class="num">7</span>演示路线</a></li>
+        <li><a href="#course-design">课程设计（F3、C01–C09）</a></li>
         <li><a href="#s8"><span class="num">8</span>按身份的评审重点</a></li>
         <li><a href="#s9"><span class="num">9</span>组织者须知</a></li>
         <li><a href="#s10"><span class="num">10</span>常见问题</a></li>
@@ -257,6 +258,7 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
             <tr><td><span class="group g-stu">学生</span></td><td><code>stu-02</code></td><td>演示学生乙</td><td>学生，同时是朋辈导师</td><td>门户首页</td><td>学生、朋辈导师</td></tr>
             <tr><td><span class="group g-stu">学生</span></td><td><code>stu-03</code></td><td>演示学生丙</td><td>处于 no-show 禁用期的学生</td><td>找空间（用来演示预约被拒）</td><td>学生</td></tr>
             <tr><td><span class="group g-tch">教师</span></td><td><code>tch-01</code></td><td>演示教师甲</td><td>任课教师（示例课程）</td><td>我的课程</td><td>任课教师</td></tr>
+            <tr><td><span class="group g-tch">教师</span></td><td><code>crs-01</code></td><td>演示课程负责人甲</td><td>课程负责人（<code>course_lead</code>，示例课程）</td><td>课程设计</td><td>课程负责人</td></tr>
             <tr><td><span class="group g-tch">教师</span></td><td><code>csl-01</code></td><td>演示辅导员甲</td><td>辅导员（示例学生组）</td><td>工单队列</td><td>辅导员</td></tr>
             <tr><td><span class="group g-tch">教师</span></td><td><code>psy-01</code></td><td>演示心理人员甲</td><td>心理中心人员</td><td>工单队列</td><td>心理中心</td></tr>
             <tr><td><span class="group g-tch">教师</span></td><td><code>eqt-01</code></td><td>演示技术员甲</td><td>设备技术员（中心节点）</td><td>认证签发</td><td>实验室和设备技术员</td></tr>
@@ -389,7 +391,7 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
         <span class="callout-title">使用规则</span>
         <ul>
           <li><strong>每条路线开始前先“重置演示数据”</strong>，除非路线说明另有要求。</li>
-          <li>F2 这类分几段的路线，<strong>段与段之间不要重置</strong>；按每段的按钮切换身份继续。</li>
+          <li>F2、F3 及分段 C 路线这类分几段的路线，<strong>段与段之间不要重置</strong>；按每段的按钮切换身份继续。</li>
         </ul>
       </div>
 
@@ -398,6 +400,8 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
         <div class="card"><p class="meta"><span class="anno mono">F1</span> 学生甲</p><h3>找空间 → 预约 → 签到</h3><p>找空间 → 预约 → 我的预约 → 对同一预约签到。需要在浏览器本地时间 08:00–22:00 之间演示，预约开始时间选当前时间之后 5 分钟左右。</p></div>
         <div class="card"><p class="meta"><span class="anno mono">F2</span> 教师甲、学生甲交替</p><h3>任务 → 学伴 → 提交 → 证据</h3><p>教师发布任务 → 学生做任务并使用内嵌学伴 → 提交并填写 AI 声明 → 教师在证据时间线查看。</p></div>
       </div>
+
+      <div class="card"><p class="meta"><span class="anno mono">F3</span> 课程负责人甲、教师甲、学生甲</p><h3>课程设计 → 任务探针 → 课程目标</h3><p>课程负责人导入并发布课程设计 → 模拟后台扫描与换绑 → 任课教师选探针并发布任务 → 学生看到课程目标。</p></div>
 
       <h3>关键状态演示</h3>
       <div class="table-wrap">
@@ -420,6 +424,28 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
         </table>
       </div>
       <p>路线的详细步骤和预期结果，以评审工具页上的说明为准。</p>
+
+      <h3 id="course-design">课程设计</h3>
+      <p>这一块对应《软件详细设计》<strong>v1.4 §6.4.7</strong>，任务卡建议和指标分别对应 §6.10.1、§6.18.1。<strong>课程设计、来源片段、导入样例和指标全部虚构</strong>，没有真实大纲或模型调用。</p>
+      <ol>
+      <li>用课程负责人 <code>course_lead</code> 账号 <code>crs-01</code> 进入“课程设计”。选 <code>sample-v2</code>，点“校验并生成草稿”；核对锚点及来源片段，逐项确认两条 warning 后发布。草稿 <code>draft</code> → 已发布 <code>published</code> → 已退役 <code>retired</code>；退役保留现有绑定与历史读取。</li>
+      <li>发布回执列出待绑定教学班；点“模拟后台扫描”（3 秒后也会自动扫描一次），未绑定且学期未结束的班才自动绑定。已有绑定的 <code>off-demo</code> 要由负责人填写原因手工换绑，不会随发布自动更新。</li>
+      <li>切到任课教师 <code>tch-01</code>，在“教学班课程设计”只读本班当前绑定或任务引用过的版本。在任务设计卡先选模块再选评价探针。换绑后的旧探针草稿须重选才能发布，已发布任务保持原关联。AI 任务卡建议只填学习场景 <code>scene</code>、ICAP 目标 <code>icap_target</code>、证据要求 <code>evidence_required</code>，边界等级由教师设置。</li>
+      <li>切到学生 <code>stu-01</code>，打开同一已发布任务，查看“本任务对应的课程目标”的代码、类别及原文。课程负责人可在驾驶舱查看本课程的任务—探针关联率 <code>design.task_probe_coverage</code>、目标证据覆盖率 <code>design.objective_evidence_coverage</code>；数值是虚构期末快照，正式计算随 2C 上线。</li>
+      <li>用中心管理员 <code>ctr-01</code> 进入“课程负责人管理”，可对未同步课程手工授予或收回负责人；已同步课程拒绝手工操作 <code>COURSE_LEAD_SYNC_MANAGED</code>。同步隔离区展示只增不撤 <code>partial</code>、来源冲突 <code>source_conflict</code>、不可归属 <code>unattributed</code>。</li>
+      </ol>
+      <div class="table-wrap"><table><thead><tr><th>路线</th><th>演示什么</th><th>账号</th></tr></thead><tbody>
+      <tr><td>C01</td><td><code>sample-bad</code> 导入拒绝与违规列表</td><td><code>crs-01</code></td></tr>
+      <tr><td>C02</td><td>warning 未全部确认不能发布</td><td><code>crs-01</code></td></tr>
+      <tr><td>C03</td><td>版本差异与探针候选匹配</td><td><code>crs-01</code></td></tr>
+      <tr><td>C04</td><td>同一版本、已结束学期与并发换绑冲突</td><td><code>crs-01</code></td></tr>
+      <tr><td>C05</td><td>换绑后草稿重选探针，已发布任务不变</td><td><code>crs-01</code>、<code>tch-01</code>、<code>stu-01</code></td></tr>
+      <tr><td>C06</td><td>任课教师不可读草稿及本班未引用版本</td><td><code>crs-01</code>、<code>tch-01</code></td></tr>
+      <tr><td>C07</td><td>手工授权、同步管理拒绝与同步隔离区</td><td><code>ctr-01</code></td></tr>
+      <tr><td>C08</td><td>任务卡建议不建议边界等级</td><td><code>tch-01</code></td></tr>
+      <tr><td>C09</td><td>课程负责人只看本课程两项指标</td><td><code>crs-01</code></td></tr>
+      </tbody></table></div>
+      <p>F3、C05、C06 按各段按钮切换账号，段间不要重置。导入版本 ID 在运行时生成，C06 按页面地址中的实际 ID 操作；每条路线的详细步骤和预期以评审工具为准。</p>
     </section>
 
     <section class="section" id="s8" aria-labelledby="s8-title">
@@ -430,6 +456,7 @@ kbd { font-family: inherit; font-size: .85em; padding: 0 .4em; border: 1px solid
           <tbody>
             <tr><td><strong>学生</strong></td><td><code>stu-01</code> <code>stu-02</code></td><td>F1、F2 中的学生部分；学伴各边界等级的对话是否有帮助、提示是否清楚；提交时的 AI 声明是否好填；我的数据中的同意和撤回说明是否看得懂</td></tr>
             <tr><td><strong>任课教师</strong></td><td><code>tch-01</code></td><td>任务设计卡编辑器中的字段和边界设置；学伴绑定与知识库；证据时间线能否帮助判断学习过程；学情简报</td></tr>
+            <tr><td><strong>课程负责人</strong></td><td><code>crs-01</code></td><td>F3、C01–C06、C09；导入校验、warning 确认、版本差异、教学班绑定及本课程两项指标</td></tr>
             <tr><td><strong>辅导员</strong></td><td><code>csl-01</code></td><td>工单队列、预警复核的流程和字段</td></tr>
             <tr><td><strong>心理中心</strong></td><td><code>psy-01</code></td><td>危机转介的信息是否够用、SLA 时限是否合理；求助卡片的用语和电话（目前标注“待确认”）</td></tr>
             <tr><td><strong>空间与设备管理</strong></td><td><code>spa-01</code> <code>eqt-01</code> <code>ctr-01</code></td><td>空间与设备管理、预约规则（限次、培训前置、爽约惩罚）、认证签发、利用率报表</td></tr>

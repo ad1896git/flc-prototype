@@ -5,6 +5,7 @@ window.FLC = window.FLC || {};
     student: '学生',
     peer_mentor: '朋辈导师',
     teacher: '教师',
+    course_lead: '课程负责人',
     counselor: '辅导员',
     psych_staff: '心理中心人员',
     space_admin: '空间管理员',
@@ -39,6 +40,11 @@ window.FLC = window.FLC || {};
       id: 'tch-01', name: '演示教师甲', title: '教师',
       roles: [role('teacher', 'course_offering', 'off-demo', '示例课程')],
       landing: 'teacher/courses.html'
+    },
+    {
+      id: 'crs-01', name: '演示课程负责人甲', title: '课程负责人',
+      roles: [role('course_lead', 'course', 'course-demo', '示例课程')],
+      landing: 'teacher/course-design.html'
     },
     {
       id: 'csl-01', name: '演示辅导员甲', title: '辅导员',

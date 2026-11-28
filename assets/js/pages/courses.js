@@ -16,10 +16,15 @@ window.FLC = window.FLC || {};
     function render() {
       document.getElementById('course-list').innerHTML = offerings.map(offering => {
         const rows = tasks.list().filter(task => task.offering_id === offering.id);
-        const query = encodeURIComponent(offering.id);
+        const query = escape(encodeURIComponent(offering.id));
+        const binding = FLC.store.collection('offering_design_bindings').list()
+          .find(item => item.offering_id === offering.id && item.valid_to === null);
+        const design = FLC.store.collection('course_designs').get(binding?.design_id);
         return '<section class="teacher-list-item"><h2>' + escape(offering.name) + '</h2><p class="teacher-meta">' +
           escape(offering.code) + ' · ' + rows.length + ' 项任务</p><div class="teacher-actions">' +
           '<a class="flc-button" href="task-editor.html?offering=' + query + '">新建任务设计卡</a>' +
+          '<a href="offering-design.html?offering=' + query + '">课程设计</a><span>当前绑定：' +
+          (design ? 'v' + escape(design.version) : '未绑定') + '</span>' +
           '<a href="evidence-timeline.html?offering=' + query + '">证据时间线</a>' +
           '<a href="companion-kb.html?id=' + query + '">学伴绑定与知识库</a></div>' +
           (rows.length ? '<ul class="teacher-task-list">' + rows.map(task =>
