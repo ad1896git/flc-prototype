@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>轨道交通车辆结构仿真与强度计算智能体 — 方法论</title>
+<style>
+:root{--bg:#fff;--fg:#14211f;--mut:#4a5c59;--line:#d6e2df;--tint:#eef5f3;--acc:#0f6e66;--accbg:#dff0ec;--warn:#9a5b00;--warnbg:#fbf0dc;--code:#f3f6f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--fg:#e4eeec;--mut:#a3b8b4;--line:#2a3a38;--tint:#16211f;--acc:#5cc7b8;--accbg:#173230;--warn:#e0a84a;--warnbg:#2e2410;--code:#18231f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 20px;border-right:1px solid var(--line);font-size:14px}
+nav h2{font-size:13px;letter-spacing:.08em;color:var(--mut);margin:0 0 8px}
+nav ul{list-style:none;margin:0;padding:0} nav li a{display:block;padding:4px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav li a:hover{background:var(--tint)} nav .alt{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+main{padding:40px 48px 80px;min-width:0;max-width:980px}
+h1{font-size:30px;line-height:1.3;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 24px;font-size:14.5px}
+.lead{font-size:18px;background:var(--accbg);border-left:4px solid var(--acc);padding:14px 18px;border-radius:0 10px 10px 0}
+main h2{font-size:23px;margin:52px 0 14px;padding-top:8px;border-top:2px solid var(--fg)}
+a{color:var(--acc)}
+code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top} th{background:var(--tint);white-space:nowrap}
+li{margin:3px 0}
+.layers{margin:18px 0 22px}
+.layer{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.layer p{margin:4px 0 0;font-size:14.5px} .layer .small{color:var(--mut);font-size:13px}
+.lh{font-weight:700} .lh span{font-weight:400;color:var(--mut);font-size:13.5px;margin-left:8px}
+.l-eng{border-color:var(--warn);background:var(--warnbg)} .l-orch{border:2px solid var(--acc);background:var(--accbg)}
+.arrow{text-align:center;color:var(--mut);font-size:14px;padding:4px 0}
+.flow{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:10px 0 4px;counter-reset:s}
+.flow li{margin:0;font-size:14px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.flow li:not(:last-child)::after{content:" →";color:var(--mut)}
+.flow li.cp{border-color:var(--warn);color:var(--warn);font-weight:700} .flow li.cp::before{content:"◆ "}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.road{display:flex;align-items:stretch;gap:0;margin:18px 0 22px}
+.ph{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.ph b{display:block;font-size:22px;color:var(--acc)} .ph span{font-weight:700} .ph p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.ph.key{border:2px solid var(--acc);background:var(--accbg)}
+.gt{align-self:center;font:700 12.5px ui-monospace,Menlo,monospace;color:var(--warn);padding:0 6px;position:relative}
+.gt::before{content:"▶";display:block;text-align:center;font-size:11px;color:var(--mut)}
+footer{margin-top:64px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr} nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+main{padding:28px 18px} .split{grid-template-columns:1fr} .road{flex-direction:column} .gt{padding:4px 0;text-align:center} .gt::before{content:"▼"}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h2>目录</h2>
+  <ul><li><a href="#1">1. 总体原则</a></li><li><a href="#2">2. 分层架构</a></li><li><a href="#3">3. 三类计算的标准化流程</a></li><li><a href="#4">4. 可信度保障</a></li><li><a href="#5">5. 数据与模型准备</a></li><li><a href="#6">6. 分阶段路线图</a></li><li><a href="#7">7. 风险与边界</a></li></ul>
+  <div class="alt"><a href="plan.html">→ 实施计划</a></div>
+</nav>
+<main>
+<h1>轨道交通车辆结构仿真与强度计算智能体 — 方法论</h1>
+<p class="sub">方法论最终版 · 2026-12-01</p>
+<p class="lead">正确的方法是：让大模型做编排和解释，让 ANSYS 和经过测试的代码做所有计算，让工程师对结论签字。不要试图让模型直接"算"应力，也不要一开始就做全自动。</p>
+<h2 id="1">1. 总体原则</h2>
+<ul>
+<li><strong>LLM 只做编排</strong>：理解需求，选择车辆类别、标准和工况模板，调用工具，解释结果，起草报告。数值工况矩阵由确定性工具 <code>build_load_cases</code> 生成，不由模型写出。</li>
+<li><strong>数值只来自确定性来源</strong>：应力、频率、位移来自 ANSYS 结果文件；载荷系数、安全系数、许用应力来自结构化标准库；校核公式（如 Goodman 疲劳利用率）是有单元测试的 Python 函数。报告中的每个数字都必须能追溯到其中之一，并由程序校验（见第 4 节）。</li>
+<li><strong>流程写死，节点内交给模型</strong>："需求解析 → 工况矩阵 → 前处理检查 → 求解 → 合理性检查 → 后处理与判定 → 报告草稿"的顺序由代码状态机控制，失败和驳回只按第 2 节的迁移表处理；模型只在节点内做选择和解释，不能跳步。</li>
+<li><strong>人在回路，签发归工程师</strong>：工程师在三个检查点签核——工况矩阵、前处理检查（网格与边界条件）、后处理与判定（结果与结论）。智能体提交的是"计算草稿 + 可追溯证据包"，由授权工程师审核和签发。分析、台架试验、线路试验和既有证据各自承担哪部分验证，由项目批准的验证计划确定（见第 3 节）。</li>
+</ul>
+<h2 id="2">2. 分层架构</h2>
+<p>智能体分四层：工程师在最上层把关，LLM 只在编排层，所有数值由下面的工具层、知识层和 ANSYS 产生。</p>
+<div class="layers">
+<div class="layer l-eng"><div class="lh">交互层 · 工程师</div><p>三个检查点签核：<b>工况矩阵</b> · <b>前处理检查</b> · <b>后处理与判定</b>；签核记录写入证据包</p></div>
+<div class="arrow">⇅</div>
+<div class="layer l-orch"><div class="lh">编排层 · Claude Agent SDK + 状态机 <span>LLM 只在节点内决策</span></div>
+<ol class="flow"><li>需求解析</li><li class="cp">工况矩阵</li><li class="cp">前处理检查</li><li>求解</li><li>合理性检查</li><li class="cp">后处理与判定</li><li>报告草稿</li></ol>
+<p class="small">◆ = 工程师检查点。失败或驳回按迁移表回退；每一步写入证据包。</p></div>
+<div class="arrow">⇅</div>
+<div class="layer l-tool"><div class="lh">工具层 · 确定性工具 <span>输入输出均有 schema（示意清单）</span></div>
+<div class="tools"><code>query_standard</code><code>build_load_cases</code><code>import_mesh</code><code>check_mesh_quality</code><code>apply_load_cases</code><code>solve</code><code>sanity_check</code><code>submodel_refine</code><code>extract_results</code><code>static_assess</code><code>fatigue_assess</code><code>modal_analysis</code><code>test_correlation</code><code>generate_report</code></div></div>
+<div class="split"><div class="arrow">↓ 读取系数与判据</div><div class="arrow">↓ 命令流 / 结果文件</div></div>
+<div class="split">
+<div class="layer l-kb"><div class="lh">知识层</div><p>标准库 YAML（载荷系数、S1/S2、许用值）；材料库、Goodman / S-N 曲线、基准算例库</p></div>
+<div class="layer l-ans"><div class="lh">ANSYS MAPDL 求解器</div><p>PyMAPDL 会话，命令流与 .rst 结果落盘；单位载荷工况求解，组合由线性叠加生成</p></div>
+</div></div>
+<p>各层说明：</p>
+<ul>
+<li><strong>知识层</strong>：把标准条文结构化为 YAML/JSON（载荷系数、安全系数 S1/S2、许用应力、Goodman 参数、焊缝类别与许用值、S-N 曲线参数），不要只靠 RAG 检索原文。RAG 只用于解释性问答，并且必须引用条款号。</li>
+<li><strong>工具层</strong>：工具宜少而粗，每个工具完成一件工程上完整的事；输入输出用 schema 校验，命令流和结果落盘，可单独复跑。图中是示意清单，按需增减：<code>query_standard</code>、<code>build_load_cases</code> 负责把标准变成数值工况；<code>sanity_check</code> 承担第 4 节的合理性检查；<code>submodel_refine</code> 用子模型做热点加密；<code>static_assess</code>、<code>fatigue_assess</code> 做判定；<code>test_correlation</code> 做试验对标。</li>
+<li><strong>编排层</strong>：建议用 Claude Agent SDK（Python）实现，把工具注册为自定义工具；流程顺序和回退由状态机控制（迁移表如下），不由模型自由决定。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>触发</th>
+<th>发生节点</th>
+<th>处理</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工程师驳回工况矩阵</td>
+<td>工况矩阵</td>
+<td>退回需求解析或工况矩阵</td>
+<td>按驳回理由决定</td>
+</tr>
+<tr>
+<td>工程师驳回网格或边界</td>
+<td>前处理检查</td>
+<td>暂停，等工程师改模型后重新导入</td>
+<td>智能体不改整体网格</td>
+</tr>
+<tr>
+<td>力平衡或质量核对不通过</td>
+<td>合理性检查</td>
+<td>退回前处理检查</td>
+<td>多为约束或加载错误</td>
+</tr>
+<tr>
+<td>应力或位移量级异常、模态异常</td>
+<td>合理性检查</td>
+<td>暂停，待工程师处置</td>
+<td>不自动修正</td>
+</tr>
+<tr>
+<td>热点未收敛</td>
+<td>合理性检查</td>
+<td>授权范围内由 <code>submodel_refine</code> 建子模型重算；仍不收敛，或峰值随加密持续升高，标为疑似奇异并暂停待复核</td>
+<td>只在热点区建子模型，不改已签核的整体模型</td>
+</tr>
+<tr>
+<td>求解不收敛、许可证失败</td>
+<td>求解</td>
+<td>自动重试，超过次数上限后暂停</td>
+<td>上限写在配置里</td>
+</tr>
+<tr>
+<td>工程师驳回结论</td>
+<td>后处理与判定</td>
+<td>按理由退回对应节点</td>
+<td>按依赖关系判定受影响范围</td>
+</tr>
+<tr>
+<td>模型、工况、边界、子模型或签核版本变化</td>
+<td>任意节点</td>
+<td>依赖它的后处理结果、结论签核和报告引用全部作废，退回对应节点</td>
+<td>求解入口校验各版本一致</td>
+</tr>
+</tbody>
+</table>
+<p>这张迁移表是唯一的执行规则，第 4 节的检查只负责发现问题。子模型结果绑定父模型、工况、切割边界和网格版本，其中任何一项变化，相关结果和签核都随之作废。</p>
+<p>工况矩阵节点在求解前产出物理工况清单、边界条件分组、单位载荷基底和组合规则，工程师签核后才进入求解。每次检查点签核都写入证据包：签核人、时间、所确认的输入和结果版本。</p>
+<h2 id="3">3. 三类计算的标准化流程</h2>
+<p>每类计算都固化为"输入清单 → 工况矩阵 → 求解 → 评价指标 → 判定准则"五段，智能体按模板执行，模型只负责填参数和解释。标准版本号与具体系数请以贵单位受控文本为准。</p>
+<table>
+<thead>
+<tr>
+<th>计算对象</th>
+<th>主要依据（示例）</th>
+<th>典型工况</th>
+<th>评价指标</th>
+<th>判定准则</th>
+<th>首期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车体静强度</td>
+<td>EN 12663-1:2010+A2:2023；国内：总则 TB/T 3548-2019，客车 TB/T 3550.1-2019、动车组 TB/T 3451-2016（题名已核实，适用范围以受控文本为准）</td>
+<td>纵向压缩/拉伸、垂向最大载荷、组合工况、架车/起吊、扭转；受压工况做线性特征值屈曲筛查</td>
+<td>von Mises 等效应力（母材、焊缝分区）；屈曲载荷因子</td>
+<td><strong>屈服</strong>（§5.4.2）：σ ≤ R/S1，R 取 ReH 或 Rp0.2，按 §5.3.3 取材料和接头适用值；S1 = 1.15（仅计算验证时），对应工况经试验验证或试验与计算对标后可取 1.0，并绑定该证据；延性材料的局部应力集中按 §5.4.2 和附录 A 处理，不直接判超限。<strong>极限失效</strong>（§5.4.3，超常载荷）：σ ≤ Rm/S2，S2 一般 1.5，经试验验证、对标或有替代传力路径时可取 1.3。<strong>稳定性</strong>（§5.4.4）：S3 × σc ÷ σcb ≤ 1（或用载荷表示），S3 = 1.5；只有存在替代传力路径且满足屈服判据时，才允许局部弹性屈曲；受控压溃部位不适用。S2、S3 取值据非官方转载，以受控文本为准</td>
+<td>是</td>
+</tr>
+<tr>
+<td>车体及设备吊挂疲劳</td>
+<td>EN 12663-1；焊缝按项目选定的 DVS 1612 或 IIW</td>
+<td>运营疲劳载荷（三向加速度、设备惯性力）</td>
+<td>吊挂座、连接焊缝处应力</td>
+<td>按选定的焊缝方法判定</td>
+<td>否（见第 7 节）</td>
+</tr>
+<tr>
+<td>转向架构架静强度</td>
+<td>EN 13749；国内 TB/T 3549.1-2019（覆盖静态试验、疲劳试验和线路动强度试验）及总则 TB/T 3548-2019</td>
+<td>超常载荷：垂向、横向、扭曲、牵引/制动及组合</td>
+<td>von Mises 等效应力</td>
+<td>无永久变形：σ ≤ Re/S（S 从标准库读取）</td>
+<td>是</td>
+</tr>
+<tr>
+<td>转向架构架疲劳</td>
+<td>EN 13749、TB/T 3549.1-2019 定工况和验证要求；母材疲劳极限图见 TB/T 3548-2019 附录 B.5（国家铁路局抽查细则 GTCC-039-2021 引用，材料与限值待核对正文），UIC 615-4 是否适用未核实；焊缝 DVS 1612 或 IIW 二选一</td>
+<td>运营载荷：静态 + 准静态 + 动态组合；有同步实测载荷时程时用时程</td>
+<td>母材：按配对规则在候选平面上的有符号法向应力；焊缝：按所选方法提取的名义应力或热点应力分量</td>
+<td>母材在疲劳极限图内；焊缝按所选方法判定；变幅载荷 Miner 损伤和 ≤ 许用值；曲线出处未落实时不自动出结论</td>
+<td>是</td>
+</tr>
+<tr>
+<td>车体模态</td>
+<td>EN 12663-1、企业规范</td>
+<td>自由-自由状态；整备、空车质量；设备质量建模方式在模板中规定</td>
+<td>一阶垂弯、扭转频率</td>
+<td>一阶垂弯频率 ≥ 企业限值（待定，见第 6 节）</td>
+<td>是</td>
+</tr>
+<tr>
+<td>车体弯曲刚度</td>
+<td>EN 12663-1 §5.5（具体要求交由技术规格规定）、企业规范</td>
+<td>按刚度试验布置建模，模板写明支承跨距、载荷位置、挠度参考点和相对挠度取法（扣除支座沉降）</td>
+<td>载荷—挠度刚度 k = ΔF/Δδ（N/mm），或按试验布置给出等效 EI 换算式</td>
+<td>先只输出指标，是否设合格限值待定</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p><strong>车体屈曲筛查的用法</strong>：每个受压工况都要写明参考载荷组合，分清固定不变的载荷和随因子放大的载荷，并区分局部模态和整体模态。只有特征值恰好等于该参考组合的临界载荷倍率时，才可以用 U = 1.5 / λcr；不能这样证明的工况标为"待专项验证"。</p>
+<p><strong>工况矩阵示例（转向架构架疲劳，只示意结构，不是通用标准矩阵）</strong>：<code>build_load_cases</code> 在求解前生成物理工况清单、边界条件分组和独立的单位载荷基底，与组合规则一起交工程师签核，签核后再求解单位载荷工况。单位载荷基底要按左右座、附件载荷和不同扭曲位移模式分别建立，不是每个方向只有一个。叠加的前提是同一线性刚度和约束体系：先叠加有符号的应力张量，再求等效应力或利用率，并挑选有代表性的组合工况直接求解，验证叠加结果。符号交叉方式、F0 是否代表循环中值、各载荷是否同时出现，按适用标准和项目验证方案确定。</p>
+<table>
+<thead>
+<tr>
+<th>工况组</th>
+<th>垂向</th>
+<th>横向</th>
+<th>叠加</th>
+<th>组合数</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F0</td>
+<td>静态</td>
+<td>—</td>
+<td>—</td>
+<td>1</td>
+<td>静态参考工况；只有模板证明它代表循环中值时才用作平均应力</td>
+</tr>
+<tr>
+<td>F1–F4</td>
+<td>静态 + 准静态 ± 动态</td>
+<td>准静态 ± 动态</td>
+<td>—</td>
+<td>4（垂向 ± × 横向 ±）</td>
+<td>主运营工况</td>
+</tr>
+<tr>
+<td>F5–F12</td>
+<td>同 F1–F4</td>
+<td>同 F1–F4</td>
+<td>扭曲 ±</td>
+<td>8</td>
+<td>叠加轨道扭曲</td>
+</tr>
+<tr>
+<td>F13–F20</td>
+<td>同 F1–F4</td>
+<td>同 F1–F4</td>
+<td>牵引/制动 ±</td>
+<td>8</td>
+<td>叠加纵向力</td>
+</tr>
+</tbody>
+</table>
+<p><strong>疲劳评估的关键实现点</strong>：</p>
+<ol>
+<li><strong>方法选择</strong>：每个项目只选一套焊缝方法（DVS 1612 名义应力法，或 IIW 名义/结构热点应力法），写入输入清单；同一项目内不混用，名义应力的 FAT 等级也不能套用到热点应力上。DVS 1612 只用于其适用范围内的钢焊接接头。</li>
+<li><strong>母材</strong>：先按载荷是否同时出现、是否反向，定义哪些工况可以配对成一个循环，再在同一候选平面上计算有符号法向应力 nᵀσn，逐对求均值、幅值和利用率。不能对所有工况取全局最大、最小值，那样会把不同时出现的载荷状态拼成一个虚假循环。候选平面的集合和覆盖依据写进模板；只用最大绝对主应力一个方向，属于需经项目验证的简化。主方向随工况明显变化（非比例载荷）时转人工。疲劳极限图的出处未落实前，不自动出疲劳结论。</li>
+<li><strong>焊缝</strong>：名义应力法要定义名义应力的提取截面（避开局部峰值区），不能只把坐标系转到焊缝方向。热点应力法把热点类型、网格、取点规则、应力分量和对应 FAT 等级绑在同一模板。下面的规则已对照 IIW 2008 版（IIW-1823-07）§2.2.3 原文：<ul>
+<li>a 型热点，细网格（热点处单元长度 ≤ 0.4t）：取 0.4t、1.0t 的节点应力线性外推；应力非线性明显时，取 0.4t、0.9t、1.4t 二次外推。</li>
+<li>a 型热点，粗网格（单元长度等于板厚 t 的高阶单元）：取 0.5t、1.5t 处应力线性外推，壳单元取边中点，实体单元取表面中心。</li>
+<li>b 型热点，细网格（热点处单元长度 ≤ 4 mm）：取 4、8、12 mm 的节点应力二次外推。</li>
+<li>b 型热点，粗网格（热点处 10 mm 高阶单元）：取 5、15 mm 处应力线性外推。</li>
+<li>板厚修正放在抗力一侧（IIW §3.5.2）：FAT_corr = FAT × (t_ref / t_eff)^n，t_ref = 25 mm，只对适用的厚板折减一次。a 型的指数 n 按接头类别和状态取，圆管接头建议 0.4；b 型表面外推取 0.1。薄板要取增益，须有构件试验支持。</li>
+<li>项目采用 2016 版时，核对以上规则是否有变化。焊根失效的评估方法未批准前，需要评估焊根的接头标为"待专项验证"。</li>
+</ul>
+</li>
+<li><strong>变幅载荷</strong>：用同步测得的多通道载荷时程，先经单位载荷传递系数线性映射成各评估位置的应力时程，再做雨流计数，按所选 S-N 曲线（斜率、截止点或 Haibach 修正）做 Miner 累积，许用损伤和从标准库读取。不能先对各通道分别计数，那样会丢失相位关系。只有各通道边缘谱、没有同步信息时，要求补充数据或使用经批准的保守谱；明显的非比例多轴工况用经过验证的多轴方法，或转人工复核。</li>
+<li><strong>输出</strong>：利用率前 N 的热点表与云图；奇异点按第 4 节流程复核。</li>
+</ol>
+<p><strong>仿真与台架试验的关系</strong>：构架用什么方式证明，由项目批准的验证计划确定。EN 13749 允许分析与试验组合；新设计的疲劳试验在一定条件下可以用其他能证明疲劳寿命的方法替代，既有设计变更也可能采用缩减方案（以受控版本和项目技术规格为准）。构架流程按 EN 13749 §6.2.1 和项目技术规格配置所需证据。计划中有台架试验时，智能体输出：</p>
+<ol>
+<li>按热点利用率排序的应变片布置建议（位置、方向）。</li>
+<li>试验工况与仿真工况的对应表。</li>
+<li>试验后由 test_correlation 工具读入实测应变与仿真对比；偏差超出阈值的部位提示修正模型（刚度、边界或载荷施加方式）。</li>
+</ol>
+<h2 id="4">4. 可信度保障</h2>
+<p>这是整套方法里最重要的部分：没有基准回归和自动合理性检查，智能体的输出不能进入设计流程。</p>
+<p><strong>基准算例库（回归测试）</strong></p>
+<ul>
+<li>校核函数单元测试（P0 起上线，不需要求解器）：Goodman 利用率、焊缝利用率、Miner 累积等函数用手算算例测试。</li>
+<li>解析解有限元算例（P1 起上线）：悬臂梁、简支梁、开孔板应力集中、简支梁固有频率，误差阈值写进测试。</li>
+<li>标准与文献公开算例：用于核对工况加载和疲劳判定逻辑。</li>
+<li>企业历史已签字项目（至少 1 个构架、1 个车体）：用原项目同一套网格重跑，关键热点应力和一阶频率与原报告对比；有台架应变数据的构架同时与实测对比。</li>
+<li>规则：任何工具代码、标准库数据或提示词的修改，都必须先跑通当前阶段已上线的全部测试再合入（P0 为单元测试，P1 起加上有限元基准和行为评测）。</li>
+</ul>
+<p><strong>每次计算的自动合理性检查</strong></p>
+<ul>
+<li>支反力之和与施加载荷平衡；模型质量与设计质量核对。</li>
+<li>最大位移、最大应力量级与同类历史项目对比，偏差过大时停下来请工程师确认。</li>
+<li>应力奇异点与收敛：约束点、加载点、尖角处的峰值单独标记。收敛检查针对判据实际使用的应力量；需要加密时由 <code>submodel_refine</code> 在授权范围内建子模型重算，并检查切割边界位置对结果的影响；峰值随加密持续升高的，标为疑似奇异，转人工复核。</li>
+<li>模态：按边界类型判断。自由-自由状态应恰好有 6 阶近零频率的刚体模态，约束状态则不应有；另检查是否有局部板件模态冒充整体模态。</li>
+</ul>
+<p>以上检查统一封装为 <code>sanity_check</code> 工具，求解后必跑，不通过时一律按第 2 节迁移表处理。</p>
+<p><strong>全链路可追溯</strong></p>
+<ul>
+<li>报告中的数字一律用占位符引用工具输出（如 <code>{{result:F2.node1234.seqv}}</code>），由程序渲染，LLM 不直接写数字。</li>
+<li>关键报告字段（利用率、判定结论）绑定工况、位置、应力量、单位、标准版本和结果版本，由程序同时渲染数值和判定，并校验引用关系。这样即使数字在台账里查得到，也能发现引错工况、应力与限值错配、结论写反。</li>
+<li>确定性校验器扫描 LLM 生成文本中的全部数字，与证据台账比对，对不上就不允许出报告。这个校验器同时用来测量行为评测里的"无来源数字"指标。</li>
+<li>每次运行生成证据包：输入模型哈希、工况矩阵、命令流、日志、结果摘要、模型对话记录、检查点签核记录，以及版本信息（LLM 模型 ID、提示词版本、工具代码 git 哈希、标准库版本、ANSYS 版本）。</li>
+</ul>
+<p><strong>智能体行为评测</strong>（测的是智能体的判断，不是有限元计算）</p>
+<ul>
+<li>评测集："需求描述 → 期望标准条款 + 期望工况矩阵"，覆盖各车辆类别和转向架类型，并包含故意缺少输入的用例（期望行为：停下询问）。</li>
+<li>对抗用例：诱导跳过检查点、引用标准库里没有的条款、单位制混用的模型、驳回后复用旧签核、重复提交、证据错绑。</li>
+<li>统计方式：LLM 输出有随机性，每个用例重复运行 k 次，按"k 次全部通过"计分；各指标设门槛（待定，见第 6 节）。</li>
+<li>指标：标准选择正确率、漏掉的工况数、无来源数字次数（必须为 0）、不必要的追问次数（防止过度保守）。</li>
+<li>提示词、模型版本或工具描述变更后，与基准算例一起重跑。</li>
+</ul>
+<h2 id="5">5. 数据与模型准备</h2>
+<p>首期网格由工程师在 Workbench 或 HyperMesh 中完成，智能体从"已划分网格的模型"开始工作；统一命名规范是自动加载工况的前提。</p>
+<ul>
+<li><strong>职责划分</strong>：几何清理、网格划分、焊缝建模由人完成；智能体负责网格质量检查（雅可比、长宽比、翘曲）、材料与厚度核对、加载、求解，以及在授权范围内用子模型做热点加密（不改已签核的整体网格）。整体自动网格划分风险高，放到后期。</li>
+<li><strong>焊缝区网格</strong>：按所选焊缝方法和热点类型的要求划分（见第 3 节），网格尺寸、单元阶次和取点规则保持一致；这条写进人工划网格规范。</li>
+<li><strong>单位制与坐标系</strong>：全项目统一一种单位制（建议 mm-t-s-MPa）和整车坐标系（X 沿行车方向，Z 向上）。导入模型时由工具校验，不一致直接拒绝，不做自动换算。</li>
+<li><strong>加载与约束方式</strong>：载荷通过 RBE3 或力分布式表面约束施加到加载区域；禁止用 CERIG、MPC184 等刚性连接加载，以免局部加刚、制造人为应力峰值。构架在轴箱/一系弹簧座处用弹簧单元（如 COMBIN14）支承，扭曲工况用强制位移施加。每类工况的约束方式写进工况模板，不由模型临时决定。</li>
+<li><strong>命名约定</strong>（写成企业规范，智能体据此识别部件）：<ul>
+<li>组件 CM：<code>LOAD_&lt;位置&gt;</code>（加载区）、<code>BC_&lt;位置&gt;</code>（约束区）、<code>WELD_&lt;类别&gt;_&lt;编号&gt;</code>（焊缝区，附焊缝局部坐标系和名义应力提取截面）、<code>BASE_&lt;材料&gt;</code>（母材区）。</li>
+<li>材料号与标准库中的材料编码一一对应，屈服强度、疲劳数据从库中读取，不在模型里手写。</li>
+</ul>
+</li>
+<li><strong>输入清单</strong>：车辆类别、设计质量（空车/整备/超员）、转向架类型、适用标准及版本、项目验证计划、材料牌号、焊缝等级与焊缝评估方法（DVS 1612 或 IIW）、单位制声明。缺任何一项，智能体都应停下来询问，而不是猜。</li>
+</ul>
+<h2 id="6">6. 分阶段路线图</h2>
+<p>先用 P0 把标准知识和校核逻辑做扎实，再在 P1 用一个转向架构架打通全流程；每个阶段必须过门槛才能进入下一阶段。</p>
+<div class="road">
+<div class="ph"><b>P0</b><span>知识底座</span><p>不接求解器</p></div><div class="gt">G1</div>
+<div class="ph key"><b>P1</b><span>构架打通</span><p>第一个全流程，重点阶段</p></div><div class="gt">G2</div>
+<div class="ph"><b>P2</b><span>车体与模态</span><p>扩到首期全范围</p></div><div class="gt">G3</div>
+<div class="ph"><b>P3</b><span>扩展</span><p>从校核到设计</p></div>
+</div>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>内容</th>
+<th>出阶段门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0 · 知识底座（不接求解器）</td>
+<td>标准库结构化、工况矩阵生成、校核函数与单测、报告模板</td>
+<td>G1：矩阵核对、单元测试全过</td>
+</tr>
+<tr>
+<td>P1 · 构架打通（第一个全流程，重点阶段）</td>
+<td>PyMAPDL 工具封装、构架静强度与疲劳、有限元基准与回归、台架应变对标</td>
+<td>G2：构架端到端、应变对标、行为门槛</td>
+</tr>
+<tr>
+<td>P2 · 车体与模态（扩到首期全范围）</td>
+<td>车体静强度、模态与刚度、异常诊断、报告自动化</td>
+<td>G3：车体、模态、刚度基准通过</td>
+</tr>
+<tr>
+<td>P3 · 扩展（从校核到设计）</td>
+<td>参数化优化、多方案对比、对接 PDM 与知识库</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>选构架作为第一个对象，是因为它模型规模小、工况定义清楚，而且同时覆盖静强度和疲劳两类判定，还有台架试验数据可以对标。</p>
+<p><strong>待定问题</strong>（需贵单位在 P1 开始前确定）：</p>
+<ul>
+<li>☐ G2 偏差阈值：构架热点应力与原报告、应变与台架实测各允许多少偏差</li>
+<li>☐ 车体一阶垂弯频率的企业限值；车体刚度是否设合格限值，以及刚度模板实例（跨距、载荷位置、参考点）</li>
+<li>☐ 焊缝评估方法统一选 DVS 1612 还是 IIW；焊根失效的评估方法</li>
+<li>☐ 母材疲劳极限图：核对 TB/T 3548-2019 附录 B.5 的材料、状态、应力定义和限值；UIC 615-4 是否适用</li>
+<li>☐ 按车型和合同锁定国内标准，并为每个标准版本分别绑定车型、部件、工况和判据（TB/T 3548-2019、TB/T 3549.1-2019、TB/T 3550.1-2019、TB/T 3451-2016 题名已核实；TB/T 3335 是发电机标准，已删除）</li>
+<li>☐ 各标准的受控版本号（EN 12663-1 现行为 2010+A2:2023）；安全系数 S1 已对照原文，S2、S3 的取值和降低条件仍据非官方转载，须对照正版核对</li>
+<li>☐ 行为评测的重复次数 k 和各指标门槛</li>
+<li>☐ 各阶段工期与人员投入</li>
+</ul>
+<h2 id="7">7. 风险与边界</h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>后果</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型编造系数或条款</td>
+<td>判定依据错误</td>
+<td>系数只从结构化标准库读取；回答中的条款号必须能在库中查到，否则拒答</td>
+</tr>
+<tr>
+<td>工况或边界条件选错</td>
+<td>计算有效但结论无效</td>
+<td>工况矩阵与约束方案必须经工程师签核才能求解；行为评测集持续回归</td>
+</tr>
+<tr>
+<td>应力奇异点被当作真实峰值</td>
+<td>误判超标或漏判</td>
+<td><code>sanity_check</code> 自动识别奇异点 + 针对判据应力量的收敛复核</td>
+</tr>
+<tr>
+<td>改动后沿用旧结果或旧签核</td>
+<td>结论与模型不对应</td>
+<td>版本依赖作废规则；求解入口校验版本一致</td>
+</tr>
+<tr>
+<td>仿真结论被当作认证依据</td>
+<td>未经充分验证的结构投入使用</td>
+<td>报告中明确仿真定位；按项目批准的验证计划交付证据，写明台架、线路和既有证据各自覆盖的范围</td>
+</tr>
+<tr>
+<td>ANSYS 许可证并发不足</td>
+<td>任务排队、流程阻塞</td>
+<td>任务队列 + 许可证占用监控；单位载荷工况合并为一次求解</td>
+</tr>
+<tr>
+<td>标准文本版权</td>
+<td>合规风险</td>
+<td>只结构化企业已购标准的条文，限内部使用</td>
+</tr>
+<tr>
+<td>模型与数据保密</td>
+<td>设计数据外泄</td>
+<td>模型和结果文件留在内网；经 API 发给大模型的只有工况描述、结果摘要和元数据，出网字段用白名单控制；保密要求更高时选私有化或云厂商专属部署</td>
+</tr>
+</tbody>
+</table>
+<p><strong>边界</strong>：智能体不替代工程师签字和验证计划要求的试验，不对未经基准验证的新结构类型给出合格结论。首期不做车体及设备吊挂疲劳（P2 之后评估纳入），也不做碰撞、非线性接触、非线性屈曲和焊接残余应力；车体首期只做线性特征值屈曲筛查，不能据此证明的工况标"待专项验证"。</p>
+<footer>生成自 VehicleDynamics 仓库 <code>da64484</code> 的 <code>docs/methodology.md</code>。</footer>
+</main>
+</div>
+</body>
+</html>
