@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Simpack 动力学分析智能体 · 文档</title>
+<style>
+:root{--bg:#fff;--fg:#14211f;--mut:#4a5c59;--line:#d6e2df;--tint:#eef5f3;--acc:#0f6e66;--accbg:#dff0ec;
+--hum:#9a5b00;--humbg:#fbf0dc;--code:#f3f6f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--fg:#e4eeec;--mut:#a3b8b4;--line:#2a3a38;--tint:#16211f;
+--acc:#5cc7b8;--accbg:#173230;--hum:#e0a84a;--humbg:#2e2410;--code:#18231f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 20px;border-right:1px solid var(--line);font-size:14px}
+nav h2{font-size:13px;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+nav ul{list-style:none;margin:0;padding:0} nav li a{display:block;padding:3px 8px;border-radius:6px;color:var(--fg);text-decoration:none;line-height:1.5}
+nav li a:hover{background:var(--tint)} nav .alt{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+main{padding:40px 48px 80px;min-width:0;max-width:1000px}
+h1{font-size:30px;line-height:1.3;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 28px;font-size:14.5px}
+h2.sec,.doc h2{font-size:23px;margin:52px 0 14px;padding-top:8px;border-top:2px solid var(--fg)}
+.md h2{font-size:20px;margin:36px 0 10px} .md h3,.doc h3{font-size:18px;margin:28px 0 8px} .md h4,.doc h4{font-size:16px;margin:20px 0 6px}
+a{color:var(--acc)}
+code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;border:1px solid var(--line)} pre code{padding:0;background:none}
+pre.mermaid{background:var(--bg);text-align:center}
+blockquote{margin:12px 0;padding:10px 18px;background:var(--accbg);border-left:4px solid var(--acc);border-radius:0 10px 10px 0}
+blockquote p{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{background:var(--tint)}
+li{margin:3px 0} .math.display{overflow-x:auto;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 24px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px} .kpi b{display:block;font-size:28px;line-height:1.2}
+.kpi span{color:var(--mut);font-size:14px}
+.st{font-size:12.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
+.st.hum{background:var(--humbg);border-color:var(--hum);color:var(--hum)}
+details.ticket{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0 16px}
+details.ticket summary{cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 0;list-style:none}
+details.ticket summary::-webkit-details-marker{display:none}
+.tn{font:700 14px ui-monospace,Menlo,monospace;color:var(--acc)} .tt{flex:1;font-weight:600}
+.meta{color:var(--mut);font-size:14px;margin-bottom:4px}
+.note{background:var(--accbg);border-radius:10px;padding:12px 16px;margin:16px 0}
+footer{margin-top:64px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.card{display:block;border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--fg);text-decoration:none}
+.card:hover{border-color:var(--acc)} .card b{font-size:19px;color:var(--acc)} .card p{margin:6px 0 0;color:var(--mut);font-size:14.5px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr} nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+main{padding:28px 18px} .kpis,.cards{grid-template-columns:1fr 1fr}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<nav><div class="alt"><ul><li><a href="index.html">← 文档首页</a></li><li><a href="methodology.html">方法论</a></li><li><a href="plan.html">P0 实施计划</a></li></ul></div></nav>
+<main>
+
+<h1>Simpack 动力学分析智能体</h1>
+<p class="sub">车辆运行安全性与平稳性仿真 · 按 GB/T 5599-2019 判据的仿真预评估</p>
+<div class="cards">
+<a class="card" href="methodology.html"><b>方法论 v0.8a</b><p>原则、判据与项目约定 C1–C14；P0 基线，已冻结。</p></a>
+<a class="card" href="plan.html"><b>P0 实施计划</b><p>共用设计（spec）与 26 张 ticket（22 自动、4 人工），9 个波次。</p></a>
+</div>
+<footer>生成自 simpack 仓库 <code>c7bcc5d</code>，2026-12-02。</footer>
+</main>
+</div>
+</body>
+</html>
