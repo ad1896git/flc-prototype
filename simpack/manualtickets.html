@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Simpack 动力学分析智能体 · 人工任务</title>
+<style>
+:root{--bg:#fff;--fg:#14211f;--mut:#4a5c59;--line:#d6e2df;--tint:#eef5f3;--acc:#0f6e66;--accbg:#dff0ec;
+--hum:#9a5b00;--humbg:#fbf0dc;--code:#f3f6f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--fg:#e4eeec;--mut:#a3b8b4;--line:#2a3a38;--tint:#16211f;
+--acc:#5cc7b8;--accbg:#173230;--hum:#e0a84a;--humbg:#2e2410;--code:#18231f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 20px;border-right:1px solid var(--line);font-size:14px}
+nav h2{font-size:13px;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+nav ul{list-style:none;margin:0;padding:0} nav li a{display:block;padding:3px 8px;border-radius:6px;color:var(--fg);text-decoration:none;line-height:1.5}
+nav li a:hover{background:var(--tint)} nav .alt{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+main{padding:40px 48px 80px;min-width:0;max-width:1000px}
+h1{font-size:30px;line-height:1.3;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 28px;font-size:14.5px}
+h2.sec,.doc h2{font-size:23px;margin:52px 0 14px;padding-top:8px;border-top:2px solid var(--fg)}
+.md h2{font-size:20px;margin:36px 0 10px} .md h3,.doc h3{font-size:18px;margin:28px 0 8px} .md h4,.doc h4{font-size:16px;margin:20px 0 6px}
+a{color:var(--acc)}
+code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;border:1px solid var(--line)} pre code{padding:0;background:none}
+pre.mermaid{background:var(--bg);text-align:center}
+blockquote{margin:12px 0;padding:10px 18px;background:var(--accbg);border-left:4px solid var(--acc);border-radius:0 10px 10px 0}
+blockquote p{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{background:var(--tint)}
+li{margin:3px 0} .math.display{overflow-x:auto;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 24px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px} .kpi b{display:block;font-size:28px;line-height:1.2}
+.kpi span{color:var(--mut);font-size:14px}
+.st{font-size:12.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
+.st.hum{background:var(--humbg);border-color:var(--hum);color:var(--hum)}
+details.ticket{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0 16px}
+details.ticket summary{cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 0;list-style:none}
+details.ticket summary::-webkit-details-marker{display:none}
+.tn{font:700 14px ui-monospace,Menlo,monospace;color:var(--acc)} .tt{flex:1;font-weight:600}
+.meta{color:var(--mut);font-size:14px;margin-bottom:4px}
+.note{background:var(--accbg);border-radius:10px;padding:12px 16px;margin:16px 0}
+footer{margin-top:64px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.card{display:block;border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--fg);text-decoration:none}
+.card:hover{border-color:var(--acc)} .card b{font-size:19px;color:var(--acc)} .card p{margin:6px 0 0;color:var(--mut);font-size:14.5px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr} nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+main{padding:28px 18px} .kpis,.cards{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.querySelector('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"default"});</script>
+</head>
+<body>
+<div class="wrap">
+<nav><h2>概览</h2><ul><li><a href="#m-overview">现状</a></li><li><a href="#m-deps">依赖关系</a></li><li><a href="#m-plan">建议分工与顺序</a></li><li><a href="#m-o3">O3 工程取值</a></li><li><a href="#m-after">交付之后</a></li><li><a href="#m-check">人工交付清单</a></li></ul><h2>人工 ticket</h2><ul><li><a href="#t21">21 【人工】Simpack 实机记录（p0-spec §7）与求解器确定性实测</a></li><li><a href="#t22">22 【人工】基准 SubVar 参数化模型建立与评审（G2）</a></li><li><a href="#t24">24 【人工】三类金标准算例的参考结果</a></li><li><a href="#t26">26 【人工】真实模型上跑通链路并验证稳定性工具</a></li></ul><h2>辅助文档</h2><ul><li><a href="#g-simpack-onmachine">ticket 21 实机记录骨架</a></li><li><a href="#g-golden-case-template">ticket 24 金标准算例交付模板</a></li><li><a href="#g-o3-values-template">O3a / O3b 工程取值填写表</a></li></ul><div class="alt"><ul><li><a href="index.html">← 文档首页</a></li><li><a href="methodology.html">方法论</a></li><li><a href="plan.html">P0 实施计划</a></li><li><a href="manualtickets.html">人工任务</a></li></ul></div></nav>
+<main>
+<h1>Simpack 动力学分析智能体 · 人工任务</h1>
+<p class="sub">P0 中需要人在授权工作站上或由工程师完成的工作：4 张人工 ticket、两批工程取值（O3a / O3b）与交付清单。自动部分由 Claude + Codex 流水线完成。</p>
+<section id="m-overview"><div class="kpis">
+<div class="kpi"><b>20 / 22</b><span>自动 ticket 已完成</span></div>
+<div class="kpi"><b>2</b><span>自动 ticket 等人工解锁</span></div>
+<div class="kpi"><b>4</b><span>人工 ticket</span></div>
+<div class="kpi"><b>2</b><span>待给出的工程取值批次（O3a / O3b）</span></div></div>
+<div class="note">流水线已停在"自动部分无可排任务"。剩下的自动 ticket：<ul><li><b>23</b> 真实 Simpack 适配器与通道映射（Blocked by: 01, 06, 12, 15, 21, 22）</li><li><b>25</b> 金标准算例入库与比较测试（Blocked by: 01, 02, 03, 08, 10, 13, 15, 24）</li></ul>人工交付后，由负责人通知 Claude 规划并继续。</div>
+<div class="note"><b>保密</b>：真实模型、车型配置、线路与结果数据不进仓库、不上传外部服务（conventions K24）；工程取值由负责人指定的工程师给出，流水线与 Claude 不代填、不推荐（K25）。本页只含任务说明与格式，不含任何工程数据。</div></section>
+<h2 class="sec" id="m-deps">依赖关系</h2>
+<pre class="mermaid">flowchart LR
+  T21["21 Simpack 实机记录（人工）"] --> T22["22 基准模型 + G2 评审（人工）"]
+  O3a(["O3a 必检取值"]) --> T22
+  T21 --> T23["23 真实适配器（自动）"]
+  T22 --> T23
+  T24["24 金标准参考结果（人工）"] --> T25["25 金标准入库（自动）"]
+  T23 --> T26["26 真实链路与稳定性验证（人工）"]
+  T22 --> T26
+  T25 --> T26
+  O3b(["O3b 稳定性判据取值"]) --> T26
+</pre>
+<p>关键路径是 <b>21 → 22 → 23 → 26</b>；<b>24 不需要 Simpack，可与 21 并行、今天就开始</b>。</p>
+<h2 class="sec" id="m-plan">建议分工与顺序</h2>
+<table><thead><tr><th>线</th><th>谁</th><th>先做什么</th><th>交付后解锁</th></tr></thead><tbody>
+<tr><td>A：21 → 22</td><td>熟悉 Simpack 的工程师（授权工作站）</td><td>按 <a href="#g-simpack-onmachine">实机记录骨架</a> 分两轮填写。第一轮：§2 无界面求解、§3 SubVar、§5–§9 导出与通道、§13 静平衡导出、§14 特征值导出、§16 线路与激励。第二轮：§10 确定性、§12 状态续算、§15 等效锥度。<b>§15 第一天就确认</b>：求解器不能直接给锥度时，须负责人决定替代做法。</td><td>21 第一轮完成 → 23 可以排期（编码只依据 21 的记录）</td></tr>
+<tr><td>B：24</td><td>分析工程师（不需要 Simpack）</td><td>按 <a href="#g-golden-case-template">金标准模板</a>，先用合成车型 + 构造信号<b>三类各做一个可人工验算的算例</b>，可直接提交；建议曲线安全算例故意让 Q/P 越限，满足"至少一个算例不是满足"。有真实项目数据时再补本地算例（K24）。</td><td>24 完成 → 25 立即进入流水线</td></tr>
+<tr><td>O3a</td><td>做 22 的建模工程师</td><td>按 <a href="#g-o3-values-template">O3 填写表</a> 的 O3a 部分给出 11 个必检取值，写进本地车型配置</td><td>22 可以开工</td></tr>
+<tr><td>22</td><td>建模工程师 + 评审人</td><td>建立基准 SubVar 参数化模型、车型配置与 G2 评审记录</td><td>与 21 一起解锁 23；26 的前提</td></tr>
+<tr><td>26</td><td>工程师（授权工作站）</td><td>23、25 合并且 O3b 给出后，在真实模型上跑通最小链路，验证线性 / 非线性稳定性工具</td><td>P0 完成</td></tr>
+</tbody></table>
+<h2 class="sec" id="m-o3">O3 工程取值（conventions K25）</h2>
+<ul>
+<li><b>O3a（22 开工前）</b>：等效锥度容差、零频判别阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、短时试算速度与时长；另有参考速度、基准模态、允许零频模态。写入本地车型配置的 <code>preflight</code> 节。</li>
+<li><b>O3b（26 开工前，宜在 21 的确定性实测之后）</b>：设计阻尼比、MAC 下限、<code>freq_jump_max</code>、跟踪加密最小间距、极限环幅值阈值、增长率容差、稳定时长与观察窗时长。写入 26 的任务单。</li>
+</ul>
+<p>字段路径、单位与含义见附录 <a href="#g-o3-values-template">O3 填写表</a>。缺项时必检为 <code>not_configured</code>、稳定性为 <code>invalid_case</code>，按不通过处理。</p>
+<h2 class="sec" id="m-after">交付之后</h2>
+<ol>
+<li><b>24 完成</b>：运行模板中的输入校验脚本并把输出贴进算例 README → 通知 Claude 核对 → 25 排入流水线。</li>
+<li><b>21 第一轮完成</b>：Claude 核对是否覆盖 23 需要的全部字段 → 23 排入流水线（23 可先于 22 完成编码）。</li>
+<li><b>21 确定性实测完成</b>：由负责人走基线变更，填入方法论 §10.2"重放"一行（流水线不改冻结文档）。</li>
+<li><b>22、23、25 完成且 O3b 给出</b>：开始 26；结果追加到 <code>docs/simpack-onmachine.md</code> 的"链路贯通与稳定性验证"一节。</li>
+</ol>
+<h2 class="sec" id="m-check">人工交付清单（STATUS.md）</h2>
+<div class="md"><p>P0 全部完成的条件是：流水线输出 DONE，<strong>并且</strong>下列各项都由负责人确认。规划后，在每项后面写上对应的 ticket 编号。</p>
+<ul>
+<li>☐ Simpack 实机记录（p0-spec §7）→ <code>docs/simpack-onmachine.md</code>（ticket：21）</li>
+<li>☐ 基准 SubVar 参数化模型建立与评审（G2）（ticket：22）</li>
+<li>☐ 三类金标准算例的参考结果由工程师提供或确认（ticket：24）</li>
+<li>☐ 求解器确定性误差实测，填入方法论 §10.2"重放"一行（走基线变更记录）（ticket：21 实测数据 + 负责人走基线变更）。21 完成后只在此条下追加实测证据，不勾；负责人完成基线变更后才勾。</li>
+<li>☐ 线性 / 非线性稳定性工具在真实模型上验证（ticket：26）</li>
+</ul></div>
+<h2 class="sec" id="m-tickets">人工 ticket 详情</h2>
+<details class="ticket" id="t21" open><summary><span class="tn">21</span><span class="tt">【人工】Simpack 实机记录（p0-spec §7）与求解器确定性实测</span><span class="st hum">人工</span></summary><div class="meta">Blocked by: None</div><div class="md"><h5 id="要做什么">要做什么</h5>
+<p>在授权工作站上，用目标 Simpack 版本和一个可用的车辆模型（可以是 22 的基准模型，也可以是现有项目模型），逐项确认规格 §7 的清单，写成一份<strong>可复制的最小运行记录</strong> <code>docs/simpack-onmachine.md</code>。23（真实适配器）只依据这份记录编码，所以每一项都要写到"照着做就能复现"的程度。</p>
+<p>文档结构（每节都要有：做法、命令或脚本原文、实际输出摘录、结论）：</p>
+<ol>
+<li><strong>版本与环境</strong>：Simpack 版本号与补丁、操作系统、License 类型与服务器、已授权模块（Rail、Wheel/Rail）。</li>
+<li><strong>无界面求解</strong>：求解器可执行文件名与完整路径；静平衡、线性化（特征值）、时域积分各自的命令行与参数；退出码含义表（成功、不收敛、License 失败、其他）；求解日志位置与能用于判定"发散 / 不收敛 / License 失败"的关键字。</li>
+<li><strong>参数化</strong>：SubVar 的外置方式（独立文件或模型内）、文件格式原文样例、<code>$SV_*</code> 引用语法与作用域；写入一个值后回读的方法与结果（数字格式是否原样保留）。</li>
+<li><strong>脚本</strong>：<code>.qs</code> 脚本在前 / 后处理中的宿主程序与无界面运行命令。</li>
+<li><strong>结果导出</strong>：<code>.sbr</code> 导出 CSV 或 MAT 的命令 / 脚本；导出文件的表头格式、通道命名规则、单位写法；一份<strong>只含通道名与单位、不含数值</strong>的通道清单。</li>
+<li><strong>轮轨力通道</strong>：接触力通道名称；作用对象（确认是作用于车轮的力）；坐标系（轨道坐标系还是其他，x / y / z 指向）；多接触斑时的输出形式（分斑还是合力）；模型中车侧编号与 GB/T 图 1（k = 1 右、k = 2 左）的对应；<strong>反向运行时</strong>轮对编号与车侧如何对应。建议做一次小试验：静止或低速直线上给车体一个已知横向力，记录各轮通道的符号。</li>
+<li><strong>运行距离</strong>：轮对纵向轨道坐标的通道名与单位。</li>
+<li><strong>输出频率</strong>：设置 2000 Hz 等时间间隔输出的方法，并在导出结果中核对时间步。</li>
+<li><strong>加速度通道</strong>：车体测点、构架轴箱上方测点的设置方法与通道名、单位。</li>
+<li><strong>确定性</strong>：同一输入连续运行至少 3 次，比较导出结果是否逐位一致；若不一致，给出各通道最大绝对差与相对差。</li>
+<li><strong>最小链路记录</strong>：参数写入与回读 → 静平衡 → 线性化 → 时域积分 → 导出 → 通道单位比对，每步一条命令。</li>
+<li><strong>状态交接与续算</strong>（供非线性分岔的恒速分段续算，spec A44）：时域积分结束时导出全部状态（位移、速度及其他内部状态）的方法与文件格式；从该状态在新的恒速下重启积分的命令与设置（如何改变速度而不重新求静平衡）；重启时施加指定幅值横向扰动的方法；核对方法：A 段积分到 t₁ 后导出，再从导出状态续算到 t₂，与一次积分到 t₂ 的结果比较，给出差异量级；说明哪些状态无法导出或恢复。</li>
+<li><strong>静平衡结果导出</strong>（供 14 的必检与 <code>static_wheel_loads_kN</code>）：导出命令或脚本；输出文件格式原文样例（只留表头与结构，数值替换为占位）；最大残余力、每轮垂向轮重、每轮接触状态、空簧高度 / 一系挠度 / 关键行程各自所在的字段名与单位；车轮编号与 GB/T jk 的对应。</li>
+<li><strong>特征值与振型导出</strong>（供 14 的模态检查与 17 的模态跟踪）：线性化后导出复特征值与振型矩阵的命令或脚本；文件格式样例（表头与结构）；特征值的表示（实部 / 虚部，或频率 / 阻尼比，单位 rad/s 还是 Hz）；振型矩阵的行列含义、复数存储方式、归一化方式；自由度标签的命名规则（能否据此找出轮对横移、摇头等蛇行相关自由度）；零频模态的表现。</li>
+<li><strong>等效锥度</strong>（供 14 的接触检查）：求解器能否按指定轮廓、轨廓、轨底坡、轨距给出等效锥度；若能，写命令、参数（横移幅值等）与输出格式样例；若不能，写明，由负责人决定替代做法（spec §1.2：P0 不自行计算锥度）。</li>
+<li><strong>线路与激励输入</strong>（供 23 把工况转成求解器输入）：直线、圆曲线（含缓和曲线、超高）、直向 / 侧向道岔的线路定义方式（SubVar、线路文件或模型内部件）及格式样例；运行速度的设定方法；轨道不平顺谱的输入方式与格式、随机种子（或不平顺样本）如何指定与复现；正向 / 反向运行如何设定；线路总长、引入段如何体现。</li>
+</ol>
+<h5 id="规则">规则</h5>
+<ul>
+<li>文档中不写车型参数数值、线路数据和结果数值（保密）；只写命令、格式、通道名、单位、符号约定和差异量级。</li>
+<li>不修改冻结基线文件。确定性实测的结果由负责人走基线变更记录写入方法论 §10.2"重放"一行（流水线不改）。</li>
+</ul>
+<h5 id="验收条件">验收条件</h5>
+<ul>
+<li>☐ （负责人确认）<code>docs/simpack-onmachine.md</code> 覆盖规格 §7 的全部 9 行及上面第 9、11–16 节，每节有命令原文与输出摘录。</li>
+<li>☐ （负责人确认）静平衡结果、特征值 / 振型、等效锥度的导出格式与字段 / 单位，以及线路与激励的输入格式均有样例，足以让 23 不看实机就写出解析与构造代码；某项实机做不到时已写明，并已标"待负责人决定"。</li>
+<li>☐ （负责人确认）状态导出、续算重启与扰动施加已实测，分段续算与一次积分的差异量级已记录。</li>
+<li>☐ （负责人确认）轮轨力符号与车侧编号（含反向运行）已用试验核对并写明。</li>
+<li>☐ （负责人确认）确定性实测结果已记录；如需改方法论 §10.2，已另行走基线变更。</li>
+</ul>
+<h5 id="人工检查">人工检查</h5>
+<p>需要授权工作站、Simpack License 和车辆模型。完成后在 <code>.pipeline/work/STATUS.md</code>"人工交付清单"中只勾选"Simpack 实机记录"；确定性实测证据追加到"求解器确定性误差实测"条目下，该条目保持未勾，等负责人走完方法论 §10.2 的基线变更后再勾。</p>
+<h5 id="不做">不做</h5>
+<ul>
+<li>写任何适配器代码（23）。</li>
+<li>建立或修改基准模型拓扑（22）。</li>
+</ul></div></details><details class="ticket" id="t22" open><summary><span class="tn">22</span><span class="tt">【人工】基准 SubVar 参数化模型建立与评审（G2）</span><span class="st hum">人工</span></summary><div class="meta">Blocked by: 12, 21</div><div class="md"><blockquote>
+<p>O3、O4 已决定（conventions K25、K24）。开工前须由负责人指定的工程师给出 O3a 的取值（下面第 3 项"必检基准"）；O3b（稳定性判据）在 26 前给出，不阻塞本 ticket。</p>
+</blockquote>
+<h5 id="要做什么">要做什么</h5>
+<p>由工程师建立并评审一个动车组的基准 Simpack 模型，并按本项目格式登记，使自动工具能在真实模型上运行：</p>
+<ol>
+<li><strong>模型</strong>：车体、构架、轮对、轴箱等刚体，一系 / 二系悬挂力元，轮轨接触，轨道。抗蛇行减振器用带串联刚度的阻尼力元并支持非线性 F-v 曲线（方法论 §4.1）。</li>
+<li><strong>SubVar 外置</strong>：按 21 记录的方式把可调参数提取为 SubVar，命名 <code>SV_*</code>；运行变量（速度、曲线半径等）与车辆参数分开。</li>
+<li><strong>车型配置</strong> <code>config/vehicles/&lt;vehicle&gt;.yaml</code>（格式见 spec §3.4，参考 <code>config/vehicles/emu_synthetic.yaml</code>）：
+   - <code>vehicle_class</code>、<code>vehicle_speed_class_kmh</code>、车辆种类与编组位置（7.4.2.3）、转向架与轮对编号；
+   - 测点：车体 1 位、2 位地板（对角，距转向架中心横向 1000 mm），有司机室时加司机室；构架测点在测试转向架轴箱上方（8.2）；
+   - 每个 SubVar 的单位、物理范围、来源（设计值 / 供应商 / 待优化）、类别（vehicle / operating）；
+   - 整备状态载荷（C9：AW0 只有在质量、质心和载荷分布经核对与整备状态一致时才可作为整备状态）的整车重量与每轮设计轮重；
+   - 必检基准：参考速度、基准模态频率、允许零频模态清单、零频阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、等效锥度容差、短时试算速度与时长（O3a，K25；无代码缺省，缺项按 <code>not_configured</code> 处理）。</li>
+<li><strong>G2 评审</strong>：评审人、日期、结论、模型文件哈希，写进 <code>models/&lt;vehicle&gt;/REVIEW.md</code>。</li>
+</ol>
+<h5 id="规则">规则</h5>
+<ul>
+<li>方法论 §4.1、§4.4、§8.2（G2）、附录 A；spec §3.4；已定决策 A30、A31。</li>
+<li>模型存放按 K24：模型文件不提交进仓库，放在仓库外的本地目录，<code>REVIEW.md</code> 只记本地路径与哈希；任何情况下不上传外部服务。</li>
+<li>车型配置 <code>config/vehicles/&lt;vehicle&gt;.yaml</code> 含真实车型参数，同样不提交：放在本地目录，仓库中只在 <code>REVIEW.md</code> 记录其路径与 <code>vehicle_rev</code>。</li>
+<li>不修改冻结基线文件。</li>
+</ul>
+<h5 id="验收条件">验收条件</h5>
+<ul>
+<li>☐ （负责人确认）车型配置通过 02 的 schema 校验（<code>tools/core/vehicle_config.py</code>）。</li>
+<li>☐ （负责人确认）用 12 的 <code>set_subvars</code> 在真实模型上写入并回读一组参数，<code>validation.ok</code> 为真（真实适配器就绪后，即 23 合并后，在 26 中执行亦可）。</li>
+<li>☐ （负责人确认）G2 评审记录完整，模型文件哈希与 <code>register_model</code> 登记一致。</li>
+</ul>
+<h5 id="人工检查">人工检查</h5>
+<p>需要 Simpack、License 和工程师建模与评审。完成后在 STATUS"人工交付清单"中勾选"基准 SubVar 参数化模型建立与评审（G2）"。</p>
+<h5 id="不做">不做</h5>
+<ul>
+<li>让流水线生成或修改模型拓扑。</li>
+</ul></div></details><details class="ticket" id="t24" open><summary><span class="tn">24</span><span class="tt">【人工】三类金标准算例的参考结果</span><span class="st hum">人工</span></summary><div class="meta">Blocked by: 02, 03, 13</div><div class="md"><blockquote>
+<p>O4 已决定（conventions K24）：含真实数据的算例放在仓库外、由 <code>SIMPACK_GOLDEN_DIR</code> 指向的本地目录，并在 <code>tests/golden_cases/registry.yaml</code> 登记目录名、类别与内容哈希；不含真实数据的算例提交到 <code>tests/golden_cases/</code>。目录格式两者相同（A39）。
+可以先做：选定算例、用独立工具算出参考结果。按格式整理与校验要等 13 的 <code>validate_cases</code>（第 4 波 t13b、t13c）合并后进行。</p>
+</blockquote>
+<h5 id="要做什么">要做什么</h5>
+<p>由工程师提供或确认三类金标准算例，每类至少一个：<strong>直线稳定性</strong>（构架横向加速度判稳，<code>frame_acc_y</code>）、<strong>曲线安全</strong>（<code>QP</code>、<code>dPP</code>、<code>H_gbt</code>）、<strong>平稳性</strong>（<code>ride_quality_ty / tz</code>、<code>sperling_y / z</code>）。每个算例按 A39 的目录格式交付到 <code>tests/golden_cases/&lt;类别&gt;_&lt;编号&gt;/</code>：</p>
+<ol>
+<li><code>README.md</code>：数据来源（已有项目的完整计算、独立实现或人工计算）、参考结果的计算方法与工具版本、确认人、日期。</li>
+<li><code>input/</code>（A39；25 只导入和校验，不补任何内容）：
+   - <code>vehicle.yaml</code>：<strong>完整</strong>车型配置（spec §3.4，含转向架与轮对、全部车体与构架测点、载荷与设计轮重、车辆速度等级），通过 02 的 schema；
+   - <code>rules.yaml</code>：参考结果所依据的 <code>processing_rev</code> 与 <code>assessment_rev</code>，须等于当前 <code>config/standards/GB_T5599_2019.yaml</code> 经 13 的 <code>register_standard_config</code> 得到的版本；
+   - <code>cases.yaml</code>：该算例<strong>全部应有的</strong> <code>time_domain</code> 工况（spec §3.6 格式，含 <code>case_id</code>、<code>condition_key</code>、区段、速度级、方向、载荷、接触状态、显式段几何、<code>w_required</code>、<code>test_speed_kmh</code>），包括没有运行的工况；通过 13 的 <code>validate_cases</code>；
+   - <code>manifest.yaml</code>：spec §3.7a 清单的 <code>task</code> 字段（<code>goal</code>、<code>vehicle</code>、<code>vehicle_class</code>、<code>vehicle_speed_class_kmh</code>、<code>speed</code>、<code>assessment_items</code>、<code>model_validation</code>）；
+   - <code>runs/&lt;case_id&gt;/</code>：spec §3.7 格式的运行归档（时间、里程、接触力 kN、加速度 m/s²、有效性、<code>static_wheel_loads_kN</code>、运行状态），目录名必须是 <code>cases.yaml</code> 中的 <code>case_id</code>。可由 03 的 <code>tools/core/archive.py</code> 写入。</li>
+<li><code>expected.yaml</code>：每个评定行的参考评定值、预期四态（满足 / 不满足 / 不适用 / 证据不足）、预期报警（类型、条数、归属）。另外（A39）：
+   - 直线稳定性：独立确认的构架失稳事件清单——事件数量；每个事件归属的运行与测点、<code>t_start</code> / <code>t_detect</code> / <code>t_end</code>、对应里程、<code>n_peaks</code>（字段含义按 spec A23）。无事件时写空清单。
+   - 平稳性：每个 W 行的预期等级（按标准表 5）。
+   - 时刻、里程如需容差，在该字段旁写明容差和理由（例如参考实现的时间分辨率）；不写即要求完全一致。</li>
+<li>至少一个算例的预期四态不是"满足"。</li>
+</ol>
+<h5 id="规则">规则</h5>
+<ul>
+<li>spec A39、§3.4、§3.6、§3.7、§3.7a。</li>
+<li>方法论 §9（金标准）、§10.2（与金标准比较的容差：Q/P、ΔP/P ≤ 0.005；运行品质 ≤ 0.02 m/s²；H 相对差 ≤ 0.5%；W ≤ 0.01 且等级一致；四态完全一致）。</li>
+<li>参考结果必须独立于本项目代码得到（不能用本项目工具的输出当参考）。</li>
+<li>数据存放按 K24；不上传外部服务。本地算例登记到 <code>tests/golden_cases/registry.yaml</code>（目录名、类别、内容哈希），哈希算法见 K24。</li>
+</ul>
+<h5 id="验收条件">验收条件</h5>
+<ul>
+<li>☐ （负责人确认）三类各至少一个算例，目录与文件齐全。</li>
+<li>☐ （负责人确认）参考结果的来源独立于本项目代码，并写明确认人。</li>
+<li>☐ （负责人确认）直线稳定性算例的 <code>expected.yaml</code> 含事件清单（数量、归属、时刻、里程、峰数），平稳性算例含 W 等级。</li>
+<li>☐ （负责人确认）输入 schema 校验全部通过：每个算例的 <code>input/vehicle.yaml</code> 通过 02 的车型配置 schema（<code>tools/core/vehicle_config.py</code>）；<code>rules.yaml</code> 的两个版本等于当前标准配置注册得到的版本；<code>cases.yaml</code> 通过 13 的 <code>validate_cases</code>（以 <code>vehicle.yaml</code> 的快照为参数）；<code>runs/</code> 下每个目录名都在 <code>cases.yaml</code> 中，每个归档能被 03 的 <code>archive.py</code> 读回且 <code>data_hash</code> 校验通过。校验命令与输出记在该算例的 <code>README.md</code>。</li>
+<li>☐ （负责人确认）本地算例都已在 <code>registry.yaml</code> 登记，哈希与本地目录一致；仓库中没有提交任何真实数据。</li>
+</ul>
+<h5 id="人工检查">人工检查</h5>
+<p>需要工程师提供或确认参考结果。完成后在 STATUS"人工交付清单"中勾选"三类金标准算例的参考结果"。</p>
+<h5 id="不做">不做</h5>
+<ul>
+<li>编写比较测试（25）。</li>
+</ul></div></details><details class="ticket" id="t26" open><summary><span class="tn">26</span><span class="tt">【人工】真实模型上跑通链路并验证稳定性工具</span><span class="st hum">人工</span></summary><div class="meta">Blocked by: 10, 17, 18, 22, 23, 25</div><div class="md"><h5 id="要做什么">要做什么</h5>
+<p>在授权工作站上，用 22 的基准模型和 23 的真实适配器：</p>
+<ol>
+<li><strong>最小链路</strong>（GOAL 完成标准）：<code>register_channel_map</code>（23，得到 <code>channel_map_rev</code>，之后用 <code>get_adapter("real", store=..., config_rev=channel_map_rev)</code> 构造适配器，A49）→ <code>set_subvars</code>（写入并回读）→ <code>baseline_preflight</code> → <code>build_case_matrix</code> → <code>case_preflight</code> → <code>create_manifest</code>（给出 <code>solver_settings</code>）→ <code>record_approval</code> → <code>submit_runs</code>（真实适配器）→ <code>compute_metrics</code> → <code>evaluate</code>。任务单须能通过 13 的校验：一条直线，速度级用 <code>list_kmh</code> 只给两个必需端点 v_mopr 与 V_max；正向与反向两个方向；整备载荷；一个接触状态——共 4 个时域工况，每个方向各做一次短时试算。另外核对反向运行的轮对 / 车侧重编号与构架测点切换在结果中正确。记录每一步的命令、产物 ID、耗时和结果摘要。</li>
+<li><strong>线性稳定性实机验证</strong>：对一个接触状态和整备载荷运行 <code>linear_stability</code>，确认蛇行模态跟踪正确、过零区间宽度 ≤ 1 km/h，并与工程师已有的结果或经验值对比。</li>
+<li><strong>非线性分岔实机验证</strong>：运行 <code>nonlinear_bifurcation</code>（步长 ≤ 5 km/h，升速与降速，至少两个扰动幅值），确认每个速度点都从上一点末态续算（查看运行记录的 <code>initial_state</code>），输出的极限环区间、未定点与未检出状态合理。</li>
+<li><strong>标准判据</strong>：同一工况用 <code>standard_stability</code> 得到构架判稳结果，三类结果分开记录。</li>
+<li>把以上记录追加到 <code>docs/simpack-onmachine.md</code> 的"链路贯通与稳定性验证"一节（不写车型参数和结果数值，只写 ID、状态、结论与差异量级）。</li>
+</ol>
+<h5 id="规则">规则</h5>
+<ul>
+<li>方法论 §2.2(1)、§10.2；GOAL"完成标准"实机部分与"不做"中关于稳定性实机验证的说明。</li>
+<li>稳定性判据参数（设计阻尼比、MAC 下限与跟踪加密最小间距、极限环阈值、增长率容差、观察窗）即 O3b（K25），由负责人指定的工程师在本 ticket 开工前给出，写进任务单并随清单冻结；代码无缺省。</li>
+<li>本地金标准算例（K24）在工作站上运行 <code>uv run pytest -m golden</code>，命令与输出一并记入 <code>docs/simpack-onmachine.md</code>。</li>
+<li>运行 <code>@pytest.mark.simpack</code> 测试：<code>uv run pytest -m simpack</code>。</li>
+<li>不修改冻结基线文件；发现工具缺陷时开新 ticket，不在本 ticket 中改代码。</li>
+</ul>
+<h5 id="验收条件">验收条件</h5>
+<ul>
+<li>☐ （负责人确认）最小链路全部步骤成功（两个必需速度端点 × 正反两个方向），评价结果含四态与报警清单，反向运行的编号映射核对无误。</li>
+<li>☐ （负责人确认）线性、非线性稳定性工具在真实模型上的结果经工程师确认合理，三类稳定性结果分开记录。</li>
+<li>☐ （负责人确认）<code>uv run pytest -m simpack</code> 在工作站上全部通过。</li>
+<li>☐ （负责人确认）设置 <code>SIMPACK_GOLDEN_DIR</code> 后 <code>uv run pytest -m golden</code> 全部通过（有本地算例时）。</li>
+</ul>
+<h5 id="人工检查">人工检查</h5>
+<p>需要授权工作站、License、22 的模型和工程师判断。完成后在 STATUS"人工交付清单"中勾选"线性 / 非线性稳定性工具在真实模型上验证"。</p>
+<h5 id="不做">不做</h5>
+<ul>
+<li>在流水线中自动执行本 ticket。</li>
+</ul></div></details>
+<h2 class="sec" id="m-guides">附：辅助文档</h2>
+<details class="ticket" id="g-simpack-onmachine"><summary><span class="tn">附</span><span class="tt">ticket 21 实机记录骨架（<code>docs/simpack-onmachine.md</code>）</span></summary><div class="md"><blockquote>
+<p><strong>骨架</strong>：各节下的"23 需要的字段"是真实适配器（ticket 23）编码时要直接用到的信息，逐项填写即可。
+每节按 <strong>做法 → 命令或脚本原文 → 实际输出摘录 → 结论</strong> 填写，做到"照着做就能复现"。</p>
+<p><strong>保密</strong>：不写车型参数数值、线路数据和结果数值；只写命令、格式、通道名、单位、符号约定和差异量级。输出摘录中的数值一律替换为占位（如 <code>&lt;num&gt;</code>）。
+实机做不到的项写明原因，并标 <strong>待负责人决定</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记录人 / 日期</td>
+<td></td>
+</tr>
+<tr>
+<td>工作站</td>
+<td>（主机名可写代号）</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>（22 的基准模型或现有项目模型；只写本地路径代号与文件哈希）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="1-版本与环境-7-行-1">1. 版本与环境（§7 行 1）</h5>
+<ul>
+<li>☐ Simpack 版本号与补丁（<code>Help → About</code> 或命令行版本输出原文）</li>
+<li>☐ 操作系统与版本</li>
+<li>☐ License 类型（浮动 / 节点锁定）、服务器地址的写法（可写代号）、License 环境变量名</li>
+<li>☐ 已授权模块：Rail、Wheel/Rail，以及线性化 / 脚本所需模块</li>
+<li>☐ Python / uv 在工作站上的版本（<code>uv --version</code>、<code>python --version</code>）</li>
+</ul>
+<h5 id="2-无界面求解-7-行-2">2. 无界面求解（§7 行 2）</h5>
+<p>23 需要的字段：</p>
+<ul>
+<li>☐ 求解器可执行文件名与<strong>完整路径</strong>（Windows 写盘符路径）</li>
+<li>☐ 三个入口各自的命令行原文与参数含义：</li>
+<li>静平衡（对应 job <code>kind: static_equilibrium</code>）</li>
+<li>线性化 / 特征值（<code>kind: eigen</code>）</li>
+<li>时域积分（<code>kind: time_domain</code>）</li>
+<li>☐ 求解设置如何传入（积分器、最大步长、输出频率、墙钟上限）：命令行参数 / 求解设置文件 / 模型内</li>
+<li>☐ <strong>退出码表</strong>（填满下表；适配器据此映射 poll 状态，见 K19、K33）：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>退出码</th>
+<th>日志关键字（原文）</th>
+<th>对应 poll 状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成功</td>
+<td></td>
+<td></td>
+<td><code>completed</code></td>
+</tr>
+<tr>
+<td>不收敛 / 发散</td>
+<td></td>
+<td></td>
+<td><code>diverged</code></td>
+</tr>
+<tr>
+<td>License 失败</td>
+<td></td>
+<td></td>
+<td><code>license_failed</code></td>
+</tr>
+<tr>
+<td>超时 / 被终止</td>
+<td></td>
+<td></td>
+<td><code>timeout</code> / <code>interrupted</code></td>
+</tr>
+<tr>
+<td>其他错误</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>☐ 求解日志文件位置与命名规则</li>
+<li>☐ 后台运行时如何取得进程句柄、如何取消（取消命令或杀进程方式）</li>
+</ul>
+<h5 id="3-参数化-SubVar-7-行-3">3. 参数化：SubVar（§7 行 3）</h5>
+<ul>
+<li>☐ SubVar 外置方式：独立文件（扩展名）还是模型内</li>
+<li>☐ 文件格式<strong>原文样例</strong>（数值替换为 <code>&lt;num&gt;</code>）</li>
+<li>☐ <code>$SV_*</code> 引用语法与作用域（全局 / 子模型）</li>
+<li>☐ 写入命令或脚本原文；回读命令或脚本原文</li>
+<li>☐ 回读结果：数字格式是否原样保留（科学计数法、小数位、单位字符串）</li>
+<li>☐ 运行变量（速度、曲线半径等）与车辆参数是否分在不同 SubVar 组</li>
+</ul>
+<h5 id="4-脚本-7-行-4">4. 脚本（§7 行 4）</h5>
+<ul>
+<li>☐ <code>.qs</code> 脚本在前处理 / 后处理中的宿主程序名</li>
+<li>☐ 无界面运行 <code>.qs</code> 的命令行原文</li>
+<li>☐ 脚本向外传参、返回结果的方法（参数、环境变量、输出文件）</li>
+</ul>
+<h5 id="5-结果导出-7-行-5">5. 结果导出（§7 行 5）</h5>
+<ul>
+<li>☐ <code>.sbr</code> 导出 CSV 或 MAT 的命令 / 脚本原文</li>
+<li>☐ 导出文件的表头格式（原文摘录，数值替换为 <code>&lt;num&gt;</code>）</li>
+<li>☐ 通道命名规则与单位写法</li>
+<li>☐ <strong>通道清单</strong>（只含通道名与单位，不含数值），可附在本节末尾或单独附件</li>
+</ul>
+<h5 id="6-轮轨力通道-7-行-6-p0-spec-2">6. 轮轨力通道（§7 行 6；p0-spec §2）</h5>
+<p>23 需要的字段：</p>
+<ul>
+<li>☐ 接触力通道名称（按轮对、车侧、分量列出命名模式）</li>
+<li>☐ 作用对象：确认是<strong>钢轨作用在车轮上</strong>的力（p0-spec §2 的 <span class="math">\(F^{w}_{jk}\)</span>），还是反作用力</li>
+<li>☐ 坐标系：轨道坐标系还是其他；x / y / z 指向</li>
+<li>☐ 多接触斑时的输出形式：分斑还是合力；分斑时的命名</li>
+<li>☐ 单位（入库需 N → kN）</li>
+<li>☐ 模型车侧编号与 GB/T 图 1（k = 1 右、k = 2 左）的对应</li>
+<li>☐ <strong>反向运行</strong>时轮对编号与车侧的对应（A18：通道按本次运行方向的 GB/T 编号）</li>
+<li>☐ <strong>符号试验</strong>：静止或低速直线上给车体一个已知横向力，记录各轮 y、z 通道的符号（只写符号，不写数值）：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>轮 jk</th>
+<th>正向：Fy 符号</th>
+<th>正向：Fz 符号</th>
+<th>反向：Fy 符号</th>
+<th>反向：Fz 符号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h5 id="7-运行距离-7-行-7">7. 运行距离（§7 行 7）</h5>
+<ul>
+<li>☐ 轮对纵向轨道坐标的通道名（每个轮对一个）与单位</li>
+<li>☐ 反向运行时该坐标是递增还是递减</li>
+</ul>
+<h5 id="8-输出频率-7-行-8">8. 输出频率（§7 行 8）</h5>
+<ul>
+<li>☐ 设置 2000 Hz 等时间间隔输出的方法（原文）</li>
+<li>☐ 导出结果中核对时间步：给出 <code>diff(t)</code> 的最小 / 最大值量级</li>
+</ul>
+<h5 id="9-加速度通道">9. 加速度通道</h5>
+<ul>
+<li>☐ 车体测点（1 位、2 位地板，对角，距转向架中心横向 1000 mm；有司机室时加司机室）的设置方法、通道名、单位</li>
+<li>☐ 构架测点（测试转向架轴箱上方，横向）的设置方法、通道名、单位</li>
+<li>☐ 加速度是否含重力分量、坐标系</li>
+</ul>
+<h5 id="10-确定性-7-行-9-填入方法论-10-2-重放-行-走基线变更">10. 确定性（§7 行 9；填入方法论 §10.2"重放"行，走基线变更）</h5>
+<ul>
+<li>☐ 同一输入连续运行 ≥ 3 次的命令</li>
+<li>☐ 比较方法（脚本原文）</li>
+<li>☐ 结论：逐位一致 / 不一致；不一致时各通道最大绝对差与相对差的<strong>量级</strong></li>
+</ul>
+<h5 id="11-最小链路记录">11. 最小链路记录</h5>
+<p>每步一条命令：参数写入与回读 → 静平衡 → 线性化 → 时域积分 → 导出 → 通道单位比对。</p>
+<pre><code>（命令原文）
+</code></pre>
+<h5 id="12-状态交接与续算-spec-A44-供-18-的恒速分段续算">12. 状态交接与续算（spec A44；供 18 的恒速分段续算）</h5>
+<ul>
+<li>☐ 时域积分结束时导出全部状态（位移、速度及其他内部状态）的方法与文件格式（格式名将写入 <code>final_state_format</code>）</li>
+<li>☐ 从该状态在<strong>新的恒速</strong>下重启积分的命令与设置；如何改变速度而不重新求静平衡</li>
+<li>☐ 重启时施加指定幅值横向扰动的方法</li>
+<li>☐ 核对：A 段积分到 t₁ 导出 → 续算到 t₂，与一次积分到 t₂ 比较，差异量级</li>
+<li>☐ 无法导出或恢复的状态</li>
+</ul>
+<h5 id="13-静平衡结果导出-供-14-的必检与-static_wheel_loads_kN">13. 静平衡结果导出（供 14 的必检与 <code>static_wheel_loads_kN</code>）</h5>
+<p>23 需要的字段（适配器 <code>RawResult.static</code> = <code>{max_residual_force_N, wheel_loads_N, contact, quantities}</code>，K19、K30）：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>文件中的字段名</th>
+<th>单位</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最大残余力</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>每轮垂向轮重（按 jk）</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>每轮接触状态</td>
+<td></td>
+<td></td>
+<td>真 / 假的表示方式</td>
+</tr>
+<tr>
+<td>空簧高度</td>
+<td></td>
+<td></td>
+<td>对应 <code>preflight.static_ranges.air_spring_height_mm</code></td>
+</tr>
+<tr>
+<td>一系挠度</td>
+<td></td>
+<td></td>
+<td>对应 <code>primary_deflection_mm</code></td>
+</tr>
+<tr>
+<td>关键行程</td>
+<td></td>
+<td></td>
+<td>名称与配置键</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>☐ 导出命令或脚本原文</li>
+<li>☐ 输出文件格式原文样例（表头与结构，数值替换为占位）</li>
+<li>☐ 车轮编号与 GB/T jk 的对应</li>
+</ul>
+<h5 id="14-特征值与振型导出-供-14-的模态检查与-17-的模态跟踪">14. 特征值与振型导出（供 14 的模态检查与 17 的模态跟踪）</h5>
+<p>23 需要的字段（<code>RawResult.eigen</code> = <code>{eigenvalues, modes, dof_labels}</code>；特征值 <code>[[re, im], ...]</code>，共轭对只报一次且 im ≥ 0；振型按 K36 编码为 <code>[[re, im], ...]</code>，顺序对应 <code>dof_labels</code>）：</p>
+<ul>
+<li>☐ 导出命令或脚本原文</li>
+<li>☐ 文件格式样例（表头与结构）</li>
+<li>☐ 特征值表示：实部 / 虚部，或频率 / 阻尼比；单位 rad/s 还是 Hz</li>
+<li>☐ 振型矩阵的行列含义、复数存储方式、归一化方式</li>
+<li>☐ 自由度标签命名规则；能否据此找出<strong>轮对横移、摇头</strong>等蛇行相关自由度（填入任务单 <code>stability.linear.hunting_mode.dof_labels</code>）</li>
+<li>☐ 零频模态的表现（数值量级、是否成对）</li>
+<li>☐ 模态名称能否对应到基准模态（<code>body_bounce</code>、<code>body_pitch</code> 等）；不能时如何识别</li>
+</ul>
+<h5 id="15-等效锥度-供-14-的接触检查">15. 等效锥度（供 14 的接触检查）</h5>
+<ul>
+<li>☐ 求解器能否按指定轮廓、轨廓、轨底坡、轨距给出等效锥度</li>
+<li>☐ 能：命令、参数（横移幅值等）与输出格式样例（<code>RawResult.conicity</code> = <code>{equivalent_conicity}</code>）</li>
+<li>☐ 不能：写明，并标 <strong>待负责人决定</strong>（spec §1.2：P0 不自行计算锥度）</li>
+</ul>
+<h5 id="16-线路与激励输入-供-23-把工况转成求解器输入">16. 线路与激励输入（供 23 把工况转成求解器输入）</h5>
+<ul>
+<li>☐ 直线、圆曲线（含缓和曲线、超高）、直向 / 侧向道岔的定义方式（SubVar、线路文件或模型内部件）与格式样例</li>
+<li>☐ 运行速度的设定方法</li>
+<li>☐ 轨道不平顺谱的输入方式与格式；随机种子（或不平顺样本）如何指定与复现（工况字段 <code>excitation: {spectrum, seed}</code>）</li>
+<li>☐ 正向 / 反向运行如何设定</li>
+<li>☐ 线路总长、引入段如何体现（工况字段 <code>track_length_m</code>、<code>lead_in_m</code>、<code>eval_start_m</code>、<code>t_end_s</code>）</li>
+</ul>
+<hr />
+<h5 id="链路贯通与稳定性验证-ticket-26-追加">链路贯通与稳定性验证（ticket 26 追加）</h5>
+<p>（26 完成后追加：每步命令、产物 ID、耗时、结论与差异量级；<code>uv run pytest -m simpack</code>、<code>uv run pytest -m golden</code> 的命令与输出。）</p></div></details><details class="ticket" id="g-golden-case-template"><summary><span class="tn">附</span><span class="tt">ticket 24 金标准算例交付模板（<code>docs/golden-case-template.md</code>）</span></summary><div class="md"><blockquote>
+<p>本文件是填写指引，不是算例本身，不被任何测试读取。
+格式依据：spec A39、§3.4、§3.6、§3.7、§3.7a；字段名取自现有代码（<code>tools/evaluation/evaluate.py</code> 的评价行、K18 的事件字段）。
+<code>expected.yaml</code> 的结构是 25 比较测试的输入；25 实现时如需调整，以 25 合并后的说明为准。</p>
+</blockquote>
+<h5 id="0-先做两个决定">0. 先做两个决定</h5>
+<table>
+<thead>
+<tr>
+<th>决定</th>
+<th>选项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存放位置（K24）</td>
+<td><strong>含真实数据</strong>（真实车型、线路、运行归档或由其算出的参考结果）→ 放在仓库外 <code>$SIMPACK_GOLDEN_DIR/&lt;类别&gt;_&lt;编号&gt;/</code>，仓库只在 <code>tests/golden_cases/registry.yaml</code> 登记；<strong>不含真实数据</strong>（合成车型 + 人工 / 独立实现计算）→ 直接提交到 <code>tests/golden_cases/&lt;类别&gt;_&lt;编号&gt;/</code></td>
+</tr>
+<tr>
+<td>参考结果来源</td>
+<td>必须<strong>独立于本项目代码</strong>：已有项目的完整计算、独立实现（如 MATLAB / Excel / 单独编写的脚本），或人工计算。不能用本项目工具的输出当参考</td>
+</tr>
+</tbody>
+</table>
+<p>三类各至少一个：<code>straight_stability</code>（构架判稳 <code>frame_acc_y</code>）、<code>curve_safety</code>（<code>QP</code>、<code>dPP</code>、<code>H_gbt</code>）、<code>ride</code>（<code>ride_quality_ty/tz</code>、<code>sperling_y/z</code>）。<strong>至少一个算例的预期四态不是"满足"。</strong></p>
+<p>建议起步做法：先用<strong>合成车型 + 构造信号</strong>各做一个可人工验算的算例（例如曲线安全：常值 Q/P 加一个已知尖峰，使某一行越限 → "不满足"），可以直接提交；有真实项目数据时再补本地算例。</p>
+<h5 id="1-目录结构">1. 目录结构</h5>
+<pre><code>&lt;类别&gt;_&lt;编号&gt;/                  例：curve_safety_01
+├── README.md
+├── input/
+│   ├── vehicle.yaml            完整车型配置（spec §3.4），通过 tools/core/vehicle_config.py
+│   ├── rules.yaml              processing_rev / assessment_rev
+│   ├── cases.yaml              全部应有的 time_domain 工况（§3.6），含没有运行的工况
+│   ├── manifest.yaml           §3.7a 清单的 task 字段
+│   └── runs/&lt;case_id&gt;/         §3.7 运行归档：data.parquet + result.json
+└── expected.yaml               每个评定行的参考值、四态、报警；直线稳定性另有事件；平稳性另有 W 等级
+</code></pre>
+<p><code>runs/</code> 下目录名必须是 <code>cases.yaml</code> 中的 <code>case_id</code>；不是每个工况都要有运行（没有运行的工况在评价中应为"证据不足"行，不是缺行）。</p>
+<h5 id="2-README-md">2. <code>README.md</code></h5>
+<pre><code class="language-markdown"># &lt;类别&gt;_&lt;编号&gt;
+
+- 类别：straight_stability | curve_safety | ride
+- 数据来源：&lt;已有项目完整计算 / 独立实现 / 人工计算&gt;；是否含真实数据：&lt;是 → 本地 / 否 → 入库&gt;
+- 参考结果的计算方法与工具版本：&lt;如 MATLAB R2024b 脚本 xxx.m，版本 / 哈希&gt;
+- 确认人：&lt;姓名或代号&gt;    日期：&lt;YYYY-MM-DD&gt;
+- 预期结论摘要：&lt;例：QP 第 1 轮对&quot;不满足&quot;，其余&quot;满足&quot;&gt;
+
+## 输入校验（命令与输出原文）
+
+（见本模板第 7 节的校验脚本；贴命令与完整输出）
+</code></pre>
+<h5 id="3-input-vehicle-yaml">3. <code>input/vehicle.yaml</code></h5>
+<p>格式同 <code>config/vehicles/emu_synthetic.yaml</code>（spec §3.4），必须<strong>完整</strong>：转向架与轮对、<code>wheelset_positions_m</code>、全部车体与构架测点、<code>subvars</code>、<code>load_cases</code>（含 <code>total_weight_kN</code> 与每轮 <code>design_wheel_loads_kN</code>）、<code>vehicle_class</code>、<code>vehicle_speed_class_kmh</code>。金标准只做后处理比较，<code>preflight</code> 节可照抄合成车型（不参与比较）。25 只导入校验，不补任何字段。</p>
+<h5 id="4-input-rules-yaml">4. <code>input/rules.yaml</code></h5>
+<pre><code class="language-yaml"># 须等于当前 config/standards/GB_T5599_2019.yaml 经 register_standard_config 得到的版本（第 7 节脚本会打印）
+processing_rev: &quot;&lt;label&gt;@&lt;hash12&gt;&quot;
+assessment_rev: &quot;&lt;label&gt;@&lt;hash12&gt;&quot;
+</code></pre>
+<h5 id="5-input-cases-yaml-与-input-manifest-yaml">5. <code>input/cases.yaml</code> 与 <code>input/manifest.yaml</code></h5>
+<p><code>cases.yaml</code> 是工况列表，每项为 spec §3.6 的完整字段（<code>time_domain</code> 分析）：</p>
+<pre><code class="language-yaml">- case_id: &quot;&lt;唯一 ID&gt;&quot;
+  analysis: time_domain
+  section: {id: C1, type: small_radius_curve, radius_m: &lt;num&gt;, turnout_no: null, geometry: {...}}
+  condition_key: &quot;C1|forward|AW0|&lt;contact_state_id&gt;&quot;      # section_id|direction|load_case|contact_state
+  speed_kmh: &lt;num&gt;
+  speed_level_kmh: &lt;num&gt;
+  test_speed_kmh: &lt;num&gt;
+  vehicle_speed_class_kmh: &lt;num&gt;
+  direction: forward            # forward | reverse
+  load_case: AW0
+  contact_state: &quot;&lt;id&gt;&quot;
+  subvars: {operating: {...}, vehicle: {...}}
+  excitation: {spectrum: &quot;&lt;name&gt;&quot;, seed: &lt;int&gt;}
+  track_length_m: &lt;num&gt;
+  lead_in_m: &lt;num&gt;
+  eval_start_m: &lt;num&gt;
+  t_end_s: &lt;num&gt;
+  segments:                      # 显式段几何，[s_start_m, s_end_m)
+    - {index: 0, s_start_m: &lt;num&gt;, s_end_m: &lt;num&gt;, n_grid: &lt;int&gt;}
+  segment_length_m: &lt;num&gt;        # 定长区段才有
+  w_required: false
+  pass_index: 0
+  stability_params: {}
+</code></pre>
+<blockquote>
+<p>最省事的写法：用本项目 <code>build_case_matrix</code> 按任务单生成工况，再原样写出（工况构造不是参考结果，可以用本项目工具；<strong>参考结果</strong>必须独立）。</p>
+</blockquote>
+<p><code>manifest.yaml</code>（spec §3.7a 的 <code>task</code>）：</p>
+<pre><code class="language-yaml">goal: assess
+vehicle: &lt;vehicle id&gt;
+vehicle_class: emu
+vehicle_speed_class_kmh: &lt;num&gt;
+speed: {max_operating_kmh: &lt;num&gt;, operating_kmh: &lt;num&gt;}
+assessment_items: null          # null = 该车型适用的全部项目；或列出项目 ID
+model_validation: {in_validated_domain: true}   # 缺省 false → 证据不足（A16）
+</code></pre>
+<h5 id="6-input-runs-case_id-spec-3-7">6. <code>input/runs/&lt;case_id&gt;/</code>（spec §3.7）</h5>
+<ul>
+<li><code>data.parquet</code>：时间基 <code>t</code>（s）；<code>s_&lt;j&gt;</code>（m）；<code>Fw_&lt;j&gt;&lt;k&gt;_x|y|z</code>（<strong>kN</strong>，钢轨作用在车轮上，轨道坐标系 x 前进、y 左、z 上；j 沿本次运行方向，k = 1 右、k = 2 左）；<code>acc_&lt;point&gt;_&lt;y|z&gt;</code>、<code>acc_frame_y</code>（m/s²）。可选 <code>&lt;name&gt;__valid</code> 布尔列。单位写在 Parquet 字段元数据 <code>unit</code>。</li>
+<li><code>result.json</code>：<code>run_id</code>、<code>state</code>（通常 <code>succeeded</code>）、<code>exit_code</code>、<code>sample_rate_hz</code>（2000）、<code>channels</code>、<code>static_wheel_loads_kN</code>（<code>"jk"</code> → 静轮重）、<code>solver_info</code>、<code>data_hash</code>、<code>final_state: null</code>、<code>integrity_issues: []</code>。</li>
+<li><strong>建议用 <code>tools/core/archive.py</code> 的 <code>write_run_archive(store, run_id, *, t, channels, units, valid=None, result)</code> 写入</strong>（<code>store</code> 传 <code>input/</code> 目录，<code>run_id</code> 传 <code>case_id</code>，即写到 <code>input/runs/&lt;case_id&gt;/</code>），它会算 <code>data_hash</code>；读回校验用 <code>read_run_archive(input目录, case_id)</code>。</li>
+</ul>
+<h5 id="7-expected-yaml">7. <code>expected.yaml</code></h5>
+<p>每个评定行一项；行的标识字段与评价输出一致（<code>item_id</code>、<code>metric</code>、<code>condition</code>、<code>speed_level</code>、<code>wheelset</code>、<code>wheel</code>、<code>measurement_point</code>），不适用的字段写 <code>null</code>。</p>
+<pre><code class="language-yaml">rows:
+  - item_id: qp_other                  # 取自 config/standards/GB_T5599_2019.yaml 的评定项目 id
+    metric: QP
+    condition: &quot;C1|forward|AW0|&lt;contact_state_id&gt;&quot;
+    speed_level: &lt;num&gt;
+    wheelset: 1                        # 标准等效轮对（C10）
+    wheel: null
+    measurement_point: null
+    assessed_value: &lt;num&gt;              # 未舍入的参考评定值
+    verdict: not_satisfied             # satisfied | not_satisfied | not_applicable | insufficient_evidence
+    alarms:                            # 类型、条数、归属；无报警写 []
+      - {type: window_exceed, count: 1, wheelset: 1, wheel: &quot;11&quot;}
+    # 字段需要容差时写在旁边并给理由；不写即要求完全一致（§10.2 容差只用于评定值）
+
+# 直线稳定性算例另给：独立确认的构架失稳事件（字段含义按 spec A23 / K18；无事件写 []）
+events:
+  - run: &quot;&lt;case_id&gt;&quot;
+    measurement_point: frame
+    t_start: &lt;num&gt;
+    t_detect: &lt;num&gt;
+    t_end: &lt;num&gt;
+    s_start: &lt;num&gt;
+    s_detect: &lt;num&gt;
+    s_end: &lt;num&gt;
+    n_peaks: &lt;int&gt;
+    # 例：t_tolerance_s: 0.0005   理由：参考实现时间分辨率 1/2000 s
+
+# 平稳性算例另给：每个 W 行的等级（标准表 5：≤2.50 优；2.50–2.75 良好；2.75–3.00 合格；&gt;3.00 超出合格）
+w_grades:
+  - {item_id: &lt;sperling 项目 id&gt;, condition: &quot;&lt;...&gt;&quot;, speed_level: &lt;num&gt;, measurement_point: body_1, grade: 优}
+</code></pre>
+<p>比较规则（A39、方法论 §10.2）：评定值 Q/P、ΔP/P ≤ 0.005；运行品质 ≤ 0.02 m/s²；H 相对差 ≤ 0.5%；W ≤ 0.01 且等级一致；<strong>四态、W 等级、事件与报警的有无 / 数量 / 归属 / 峰数完全一致</strong>。</p>
+<h5 id="8-输入校验-贴进-README">8. 输入校验（贴进 README）</h5>
+<p>在仓库根目录运行（<code>&lt;case&gt;</code> 换成算例目录）：</p>
+<pre><code class="language-bash">uv run python - &lt;&lt;'PY'
+import os, sys, yaml
+from pathlib import Path
+from tools.core.vehicle_config import load_vehicle_config
+from tools.core.config_registry import register_standard_config
+from tools.core.store import Store
+from tools.runner.case_matrix import validate_cases
+from tools.core.archive import read_run_archive
+import tempfile
+
+case = Path(sys.argv[1] if len(sys.argv) &gt; 1 else os.environ[&quot;CASE&quot;])
+inp = case / &quot;input&quot;
+snapshot = load_vehicle_config(inp / &quot;vehicle.yaml&quot;)
+print(&quot;vehicle: OK&quot;)
+store = Store(Path(tempfile.mkdtemp()) / &quot;store&quot;)
+rev = register_standard_config(Path(&quot;config/standards/GB_T5599_2019.yaml&quot;), store=store)
+rules = yaml.safe_load((inp / &quot;rules.yaml&quot;).read_text())
+print(&quot;registered:&quot;, rev)
+print(&quot;rules match:&quot;, {k: rules.get(k) == rev.get(k) for k in (&quot;processing_rev&quot;, &quot;assessment_rev&quot;)})
+cases = yaml.safe_load((inp / &quot;cases.yaml&quot;).read_text())
+validate_cases(cases, vehicle_snapshot=snapshot)   # 有问题抛 ToolError(invalid_case)，details 列出全部问题
+print(&quot;validate_cases: OK&quot;)
+ids = {c[&quot;case_id&quot;] for c in cases}
+for d in sorted((inp / &quot;runs&quot;).iterdir()):
+    assert d.name in ids, f&quot;run dir not in cases.yaml: {d.name}&quot;
+    read_run_archive(inp, d.name)   # input/ 作为存储根；读回并校验 data_hash
+    print(&quot;run OK:&quot;, d.name)
+PY
+</code></pre>
+<blockquote>
+<p>函数签名以仓库当前代码为准（<code>load_vehicle_config</code>、<code>register_standard_config</code>、<code>validate_cases</code>、<code>read_run_archive</code>）；签名不符时按报错调整参数，并把实际命令贴进 README。</p>
+</blockquote>
+<h5 id="9-本地算例登记-K24-仅含真实数据的算例">9. 本地算例登记（K24，仅含真实数据的算例）</h5>
+<p><code>tests/golden_cases/registry.yaml</code>（24 首次创建）：</p>
+<pre><code class="language-yaml">cases:
+  - dir: curve_safety_02            # $SIMPACK_GOLDEN_DIR 下的目录名
+    category: curve_safety
+    content_hash: &quot;&lt;hash&gt;&quot;          # 目录内文件按相对路径排序后的 [{path, sha256}] 列表的 content_hash
+</code></pre>
+<p>计算 <code>content_hash</code>：</p>
+<pre><code class="language-bash">uv run python - &lt;&lt;'PY'
+import hashlib, os, sys
+from pathlib import Path
+from tools.core.hashing import content_hash
+root = Path(os.environ[&quot;SIMPACK_GOLDEN_DIR&quot;]) / sys.argv[1]
+files = sorted(p for p in root.rglob(&quot;*&quot;) if p.is_file())
+print(content_hash([{&quot;path&quot;: p.relative_to(root).as_posix(),
+                     &quot;sha256&quot;: hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]))
+PY
+</code></pre>
+<h5 id="10-交付检查单">10. 交付检查单</h5>
+<ul>
+<li>☐ 三类各 ≥ 1 个算例（仓库内与登记的本地算例合计）</li>
+<li>☐ 每个算例：<code>README.md</code>、<code>input/</code>（5 项）、<code>expected.yaml</code> 齐全</li>
+<li>☐ 参考结果来源独立，README 写明确认人与日期</li>
+<li>☐ 直线稳定性有 <code>events</code>（可为空），平稳性有 <code>w_grades</code></li>
+<li>☐ 至少一个算例的预期四态不是"满足"</li>
+<li>☐ 第 8 节校验全部通过，输出贴进 README</li>
+<li>☐ 本地算例已登记，哈希一致；仓库中无真实数据</li>
+<li>☐ 在 STATUS"人工交付清单"勾选"三类金标准算例的参考结果"</li>
+</ul></div></details><details class="ticket" id="g-o3-values-template"><summary><span class="tn">附</span><span class="tt">O3a / O3b 工程取值填写表（<code>docs/o3-values-template.md</code>）</span></summary><div class="md"><blockquote>
+<p>依据：conventions <strong>K25</strong>（O3 的责任与分批）、K16、K36、K37、K39；spec A30、A37、A38。
+<strong>代码不设缺省值，流水线和 Claude 不代填、不推荐数值</strong>（K25）。本表只列字段名、单位、写入位置和含义，"取值"列由负责人指定的工程师填写。
+缺项的后果：必检为 <code>not_configured</code>（按不通过，工况不能提交）；稳定性为 <code>invalid_case</code>（零次求解）。
+真实取值写进<strong>本地</strong>车型配置 / 任务单，不提交进仓库（K24）。本表填好后同样按保密资料处理：可以只在本地保存填好的副本，仓库里保留空表。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车型</td>
+<td></td>
+</tr>
+<tr>
+<td>填写工程师</td>
+<td></td>
+</tr>
+<tr>
+<td>日期</td>
+<td></td>
+</tr>
+<tr>
+<td>负责人确认</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h5 id="O3a-必检基准-ticket-22-开工前-写入车型配置-config-vehicles-vehicle-yaml-的-vehicle-preflight-节">O3a：必检基准（ticket 22 开工前；写入车型配置 <code>config/vehicles/&lt;vehicle&gt;.yaml</code> 的 <code>vehicle.preflight</code> 节）</h5>
+<p>格式参考 <code>config/vehicles/emu_synthetic.yaml</code>（其中数值为合成值，<strong>不是</strong>工程推荐）。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>字段（配置路径）</th>
+<th>单位</th>
+<th>含义 / 怎么用</th>
+<th>取值</th>
+<th>依据 / 来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>preflight.static_ranges.air_spring_height_mm</code></td>
+<td>mm</td>
+<td>静平衡后空簧高度允许范围 <code>[lo, hi]</code>，闭区间（K30）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>preflight.static_ranges.primary_deflection_mm</code></td>
+<td>mm</td>
+<td>静平衡后一系挠度允许范围 <code>[lo, hi]</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>preflight.static_ranges.&lt;关键行程名&gt;</code></td>
+<td>mm</td>
+<td>其他关键行程范围；键名按 21 §13 的导出字段定</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>preflight.modes.reference_speed_kmh</code></td>
+<td>km/h</td>
+<td>模态检查的参考速度（方法论 §4.4）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>preflight.modes.baseline[].name</code> / <code>freq_hz</code></td>
+<td>— / Hz</td>
+<td>基准模态名称与频率（车体浮沉、点头、摇头、侧滚等）；名称须能与 21 §14 导出的模态对应</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>preflight.modes.allowed_zero_modes</code></td>
+<td>—</td>
+<td>允许的零频模态清单（如纵向刚体运动）；多出的零频视为漏约束</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>preflight.modes.zero_freq_threshold_hz</code></td>
+<td>Hz</td>
+<td>f ≤ 该值判为零频</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>preflight.modes.re_tolerance</code></td>
+<td>1/s（特征值实部单位）</td>
+<td>特征值实部 &gt; 该值判"有正实部"，必检不通过</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>preflight.contact.conicity_abs_tolerance</code></td>
+<td>—</td>
+<td>等效锥度实测与任务单 <code>contact_states[].expected_conicity</code> 的绝对差上限</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>preflight.trial_run.speed_kmh</code></td>
+<td>km/h</td>
+<td>直线短时试算速度</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>preflight.trial_run.duration_s</code></td>
+<td>s</td>
+<td>直线短时试算时长</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>另外两项已在仓库配置中（不属于 O3，不用填，列出供核对）：<code>config/preflight.yaml</code> 的轮重相对偏差 ≤ 0.01、残余力 / 总重 ≤ 0.001、模态频率相对偏差 ≤ 0.03（方法论 §10.2）。</p>
+<h5 id="O3b-稳定性判据参数-ticket-26-开工前-写入任务单-stability-linear-stability-nonlinear">O3b：稳定性判据参数（ticket 26 开工前；写入任务单 <code>stability.linear</code> / <code>stability.nonlinear</code>）</h5>
+<p>K25：宜在 21 的求解器确定性实测之后确定。</p>
+<h6 id="线性稳定性-stability-linear-K36-tools-metrics-stability_linear-py-的-validate_linear_params">线性稳定性 <code>stability.linear</code>（K36；<code>tools/metrics/stability_linear.py</code> 的 <code>validate_linear_params</code>）</h6>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>字段</th>
+<th>单位</th>
+<th>含义 / 约束</th>
+<th>取值</th>
+<th>依据 / 来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>design_damping_ratio</code></td>
+<td>—</td>
+<td>设计阻尼比阈值；蛇行模态阻尼比降到该值给出 <code>v_design_margin</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>mac_min</code></td>
+<td>—</td>
+<td>相邻速度点模态配对的 MAC 下限，(0, 1]</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>freq_jump_max</code></td>
+<td>—</td>
+<td>相邻点蛇行频率的相对跳变上限（K16），≥ 0；超过则加密</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>tracking_refine_min_step_kmh</code></td>
+<td>km/h</td>
+<td>跟踪加密的最小速度间距，&gt; 0</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>v_range_kmh</code></td>
+<td>km/h</td>
+<td>扫描范围 <code>[lo, hi]</code>（任务单项，非 O3，但必填）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>coarse_step_kmh</code></td>
+<td>km/h</td>
+<td>粗扫步长（必填）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>bracket_tol_kmh</code></td>
+<td>km/h</td>
+<td>过零区间宽度容差，≤ 1（ticket 26 要求过零区间 ≤ 1 km/h）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>hunting_mode.freq_band_hz</code></td>
+<td>Hz</td>
+<td>蛇行模态起点识别频带 <code>[lo, hi]</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>hunting_mode.dof_labels</code></td>
+<td>—</td>
+<td>蛇行相关自由度标签（轮对横移、摇头等），按 21 §14 的命名规则</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h6 id="非线性分岔-stability-nonlinear-K37-K39-tools-metrics-stability_nonlinear-py">非线性分岔 <code>stability.nonlinear</code>（K37、K39；<code>tools/metrics/stability_nonlinear.py</code>）</h6>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>字段</th>
+<th>单位</th>
+<th>含义 / 约束</th>
+<th>取值</th>
+<th>依据 / 来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td><code>lc_amplitude_min</code></td>
+<td>m（与 <code>signal</code> 通道单位一致）</td>
+<td>极限环幅值阈值：窗内有效整半周期峰值最大值 &lt; 该值判 <code>decayed</code>（K39）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>growth_rate_tol</code></td>
+<td>1/s</td>
+<td>增长率容差：|增长率| ≤ 该值且幅值 ≥ 阈值判 <code>limit_cycle</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>settle_s</code></td>
+<td>s</td>
+<td>每个速度点的稳定时长（观察窗之前）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>observe_s</code></td>
+<td>s</td>
+<td>观察窗时长</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>v_range_kmh</code></td>
+<td>km/h</td>
+<td>扫描范围（必填）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>step_kmh</code></td>
+<td>km/h</td>
+<td>恒速步长，≤ 5（方法论 §10.2）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>directions</code></td>
+<td>—</td>
+<td>固定 <code>[up, down]</code></td>
+<td>up, down</td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>amplitudes_m</code></td>
+<td>m</td>
+<td>扰动幅值列表，ticket 26 要求至少两个</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>signal</code></td>
+<td>—</td>
+<td>判别用的信号通道名（按 21 的通道命名）</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>部分缺测的有效比例门槛不用填：K39 规定沿用 <code>config/standards/GB_T5599_2019.yaml</code> 的 <code>processing.segment_inclusion.frame_valid_duration_fraction</code>（现行 ≥ 0.95）。</p>
+<h5 id="交付">交付</h5>
+<ul>
+<li>O3a 填完 → 写进本地车型配置 → 用 <code>tools/core/vehicle_config.py</code> 的 <code>load_vehicle_config</code> 校验 → ticket 22 开工。</li>
+<li>O3b 填完 → 写进 26 的任务单 → ticket 26 开工。</li>
+<li>两批都在 STATUS 记一笔"O3a / O3b 已由 &lt;工程师&gt; 给出，负责人确认"。</li>
+</ul></div></details>
+<footer>生成自 simpack 仓库 <code>f8b3b5e</code> 的 <code>.pipeline/issues/</code>、<code>.pipeline/work/STATUS.md</code> 与 <code>docs/</code> 中的辅助文档，2026-12-05。</footer>
+</main>
+</div>
+</body>
+</html>
