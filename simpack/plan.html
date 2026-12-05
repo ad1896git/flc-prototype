@@ -59,14 +59,14 @@ mermaid.initialize({startOnLoad:true,theme:matchMedia("(prefers-color-scheme: da
 </head>
 <body>
 <div class="wrap">
-<nav><h2>概览</h2><ul><li><a href="#overview">规模</a></li><li><a href="#waves">波次</a></li><li><a href="#ticket-table">Ticket 一览</a></li><li><a href="#cases">用例落点</a></li></ul><h2>设计（spec）</h2><ul><li><a href="#s-1-范围">1. 范围</a></li><li><a href="#s-2-模块划分">2. 模块划分</a></li><li><a href="#s-3-数据模型与接口">3. 数据模型与接口</a></li><li><a href="#s-4-状态机">4. 状态机</a></li><li><a href="#s-5-关键约定">5. 关键约定</a></li><li><a href="#s-6-技术栈">6. 技术栈</a></li><li><a href="#s-7-已定决策">7. 已定决策</a></li><li><a href="#s-8-待人决定">8. 待人决定</a></li><li><a href="#s-9-风险">9. 风险</a></li><li><a href="#s-10-人工-ticket-与配置">10. 人工 ticket 与配置</a></li><li><a href="#s-11-计划评审">11. 计划评审</a></li></ul><h2>Ticket 详情</h2><ul><li><a href="#tickets">全部 26 张</a></li></ul><div class="alt"><ul><li><a href="index.html">← 文档首页</a></li><li><a href="methodology.html">方法论</a></li><li><a href="plan.html">P0 实施计划</a></li></ul></div></nav>
+<nav><h2>概览</h2><ul><li><a href="#overview">规模</a></li><li><a href="#waves">波次</a></li><li><a href="#ticket-table">Ticket 一览</a></li><li><a href="#cases">用例落点</a></li></ul><h2>设计（spec）</h2><ul><li><a href="#s-1-范围">1. 范围</a></li><li><a href="#s-2-模块划分">2. 模块划分</a></li><li><a href="#s-3-数据模型与接口">3. 数据模型与接口</a></li><li><a href="#s-4-状态机">4. 状态机</a></li><li><a href="#s-5-关键约定">5. 关键约定</a></li><li><a href="#s-6-技术栈">6. 技术栈</a></li><li><a href="#s-7-已定决策">7. 已定决策</a></li><li><a href="#s-8-待人决定">8. 待人决定</a></li><li><a href="#s-9-风险">9. 风险</a></li><li><a href="#s-10-人工-ticket-与配置">10. 人工 ticket 与配置</a></li><li><a href="#s-11-计划评审">11. 计划评审</a></li></ul><h2>Ticket 详情</h2><ul><li><a href="#tickets">全部 26 张</a></li></ul><div class="alt"><ul><li><a href="index.html">← 文档首页</a></li><li><a href="methodology.html">方法论</a></li><li><a href="plan.html">P0 实施计划</a></li><li><a href="manualtickets.html">人工任务</a></li></ul></div></nav>
 <main>
 <h1>Simpack 动力学分析智能体 · P0 实施计划</h1>
 <p class="sub">P0 自动化底座：动车组 + GB/T 5599-2019 评价路线。共用设计（spec）与 26 张 ticket；计划经三轮 Codex 评审修订后批准，由 Claude + Codex 流水线按波次实施。</p>
 <section id="overview"><div class="kpis">
 <div class="kpi"><b>26</b><span>ticket 总数</span></div>
 <div class="kpi"><b>22 / 4</b><span>自动 / 人工</span></div>
-<div class="kpi"><b>0</b><span>已完成</span></div>
+<div class="kpi"><b>20</b><span>已完成</span></div>
 <div class="kpi"><b>9</b><span>实施波次</span></div></div>
 <div class="note">门禁内的全部自动测试只用合成数据或假求解器；依赖真实 Simpack 的验证（实机记录、基准模型、金标准、稳定性实机验证）由人工 ticket 21、22、24、26 在授权工作站上完成。</div></section>
 <h2 class="sec" id="waves">波次</h2>
@@ -75,13 +75,13 @@ mermaid.initialize({startOnLoad:true,theme:matchMedia("(prefers-color-scheme: da
 <div class="md"><ul>
 <li>同一波内的 ticket 不改同一文件（spec §2"共享文件规则"）。</li>
 <li>21 没有前置，可在第 1 波就开始；23、25、26 要等人工 ticket 完成，自动部分不因此算完成（两层完成标准）。</li>
-<li>待人决定：O1、O2、O5 已由负责人决定（conventions K2、K3、K4），13、09、18 不再等待；O3、O4 在 22、24 开工前答复（spec §8）。</li>
+<li>待人决定：O1、O2、O5 已由负责人决定（conventions K2、K3、K4），13、09、18 不再等待；O3、O4 已决定（K25、K24），O3a 取值在 22 前、O3b 取值在 26 前由工程师给出（spec §8）。</li>
 <li>依赖以各 ticket 的 <code>Blocked by:</code> 为准，波次只是展示；例如 20 与 16 都会改 <code>batch.py</code> / <code>manifest.py</code>，20 显式依赖 16。</li>
 <li>第三轮计划评审后的跨票约定：<code>impl</code> 不含 Git 信息（03、08、19）；适配器绑定与通道映射快照由 12 定义协议、14 进依赖键、15 写入清单并校验、23 实现快照（A49）；所有启动求解器的入口共用 15 的 <code>check_submittable</code>（15、16，17、18 经 <code>execute_point</code> 间接使用）；稳定性结果按工况分项（13、17、18，A50）；K2 残段丢弃同样作用于构架判稳事件（05、08、10，A26）；金标准输入合同见 A39（13、24、25）。</li>
 <li>23 不改 12 的协议文件；与 21 的记录不兼容时停下，协议调整另开 ticket（spec §11），因此不会与 17、18 并行改同一文件。</li>
 </ul></div>
 <h2 class="sec" id="ticket-table">Ticket 一览</h2>
-<table><thead><tr><th>编号</th><th>标题</th><th>Blocked by</th><th>类型</th><th>状态</th></tr></thead><tbody><tr><td><a href="#t01">01</a></td><td>Python 工程、工具链与目录骨架</td><td>None</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t02">02</a></td><td>标准配置库与车型配置</td><td>01</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t03">03</a></td><td>不可变存储、记录哈希链与运行归档</td><td>01</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t04">04</a></td><td>数据网格：丢行检测、距离重采样、段边界与恒速检查</td><td>01, 02</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t05">05</a></td><td>C7 滤波器与构架横向稳定性（取峰、事件计数）</td><td>01, 02</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t06">06</a></td><td>轮轨力处理链（力映射、2 m 窗、段样本、跨段分位、标准等效轮对）</td><td>01, 02, 04</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t07">07</a></td><td>运行品质与 Sperling 平稳性指标 W</td><td>01, 02, 05</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t08">08</a></td><td>compute_metrics、指标注册表与证据产物</td><td>01, 02, 03, 04, 05, 06, 07, 13</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t09">09</a></td><td>evaluate：四态决策表、车辆级聚合与轮轨力项目、项目安全报警</td><td>01, 02, 03, 08</td><td>自动（按 K3）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t10">10</a></td><td>evaluate：构架判稳、运行品质与 W 的四态和报警</td><td>01, 02, 03, 05, 07, 08, 09</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t11">11</a></td><td>reevaluate、recompute_metrics 与复评一致性（R1–R3）</td><td>01, 02, 03, 08, 09, 10, 13</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t12">12</a></td><td>求解器适配器接口、假求解器、SubVar 读写与结果完整性校验</td><td>01, 02, 03</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t13">13</a></td><td>配置版本注册与工况矩阵生成器 build_case_matrix</td><td>01, 02, 03</td><td>自动（按 K2）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t14">14</a></td><td>求解前必检 baseline_preflight / case_preflight</td><td>01, 02, 03, 12, 13</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t15">15</a></td><td>运行清单、G1 审批、submit_runs 与作业状态机</td><td>01, 02, 03, 12, 13, 14</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t16">16</a></td><td>两类重试、子清单与 G3</td><td>01, 03, 12, 14, 15</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t17">17</a></td><td>线性稳定性工具 linear_stability</td><td>01, 02, 03, 12, 13, 15, 16</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t18">18</a></td><td>非线性分岔工具 nonlinear_bifurcation</td><td>01, 02, 03, 12, 13, 15, 16</td><td>自动（按 K4）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t19">19</a></td><td>合成数据端到端演示与重放</td><td>01, 08, 10, 13, 14, 15</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t20">20</a></td><td>陷阱用例与安全底线</td><td>01, 09, 10, 11, 12, 14, 15, 16</td><td>自动</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t21">21</a></td><td>【人工】Simpack 实机记录（p0-spec §7）与求解器确定性实测</td><td>None</td><td>人工</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t22">22</a></td><td>【人工】基准 SubVar 参数化模型建立与评审（G2）</td><td>12, 21</td><td>人工，需 O3、O4</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t23">23</a></td><td>真实 Simpack 适配器与通道映射</td><td>01, 06, 12, 15, 21, 22</td><td>自动（等人工证据）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t24">24</a></td><td>【人工】三类金标准算例的参考结果</td><td>02, 03, 13</td><td>人工，需 O4</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t25">25</a></td><td>金标准算例入库与比较测试</td><td>01, 02, 03, 08, 10, 13, 15, 24</td><td>自动（等人工证据）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t26">26</a></td><td>【人工】真实模型上跑通链路并验证稳定性工具</td><td>10, 17, 18, 22, 23</td><td>人工</td><td><span class="st hum">人工</span></td></tr></tbody></table>
+<table><thead><tr><th>编号</th><th>标题</th><th>Blocked by</th><th>类型</th><th>状态</th></tr></thead><tbody><tr><td><a href="#t01">01</a></td><td>Python 工程、工具链与目录骨架</td><td>None</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t02">02</a></td><td>标准配置库与车型配置</td><td>01</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t03">03</a></td><td>不可变存储、记录哈希链与运行归档</td><td>01</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t04">04</a></td><td>数据网格：丢行检测、距离重采样、段边界与恒速检查</td><td>01, 02</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t05">05</a></td><td>C7 滤波器与构架横向稳定性（取峰、事件计数）</td><td>01, 02</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t06">06</a></td><td>轮轨力处理链（力映射、2 m 窗、段样本、跨段分位、标准等效轮对）</td><td>01, 02, 04</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t07">07</a></td><td>运行品质与 Sperling 平稳性指标 W</td><td>01, 02, 05</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t08">08</a></td><td>compute_metrics、指标注册表与证据产物</td><td>01, 02, 03, 04, 05, 06, 07, 13</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t09">09</a></td><td>evaluate：四态决策表、车辆级聚合与轮轨力项目、项目安全报警</td><td>01, 02, 03, 08</td><td>自动（按 K3）</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t10">10</a></td><td>evaluate：构架判稳、运行品质与 W 的四态和报警</td><td>01, 02, 03, 05, 07, 08, 09</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t11">11</a></td><td>reevaluate、recompute_metrics 与复评一致性（R1–R3）</td><td>01, 02, 03, 08, 09, 10, 13</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t12">12</a></td><td>求解器适配器接口、假求解器、SubVar 读写与结果完整性校验</td><td>01, 02, 03</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t13">13</a></td><td>配置版本注册与工况矩阵生成器 build_case_matrix</td><td>01, 02, 03</td><td>自动（按 K2）</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t14">14</a></td><td>求解前必检 baseline_preflight / case_preflight</td><td>01, 02, 03, 12, 13</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t15">15</a></td><td>运行清单、G1 审批、submit_runs 与作业状态机</td><td>01, 02, 03, 12, 13, 14</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t16">16</a></td><td>两类重试、子清单与 G3</td><td>01, 03, 12, 14, 15</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t17">17</a></td><td>线性稳定性工具 linear_stability</td><td>01, 02, 03, 12, 13, 15, 16</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t18">18</a></td><td>非线性分岔工具 nonlinear_bifurcation</td><td>01, 02, 03, 12, 13, 15, 16</td><td>自动（按 K4）</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t19">19</a></td><td>合成数据端到端演示与重放</td><td>01, 08, 10, 13, 14, 15</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t20">20</a></td><td>陷阱用例与安全底线</td><td>01, 09, 10, 11, 12, 14, 15, 16</td><td>自动</td><td><span class="st done">已完成</span></td></tr><tr><td><a href="#t21">21</a></td><td>【人工】Simpack 实机记录（p0-spec §7）与求解器确定性实测</td><td>None</td><td>人工</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t22">22</a></td><td>【人工】基准 SubVar 参数化模型建立与评审（G2）</td><td>12, 21</td><td>人工，需 O3a 取值（K25）</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t23">23</a></td><td>真实 Simpack 适配器与通道映射</td><td>01, 06, 12, 15, 21, 22</td><td>自动（等人工证据）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t24">24</a></td><td>【人工】三类金标准算例的参考结果</td><td>02, 03, 13</td><td>人工，存放按 K24</td><td><span class="st hum">人工</span></td></tr><tr><td><a href="#t25">25</a></td><td>金标准算例入库与比较测试</td><td>01, 02, 03, 08, 10, 13, 15, 24</td><td>自动（等人工证据）</td><td><span class="st ">待做</span></td></tr><tr><td><a href="#t26">26</a></td><td>【人工】真实模型上跑通链路并验证稳定性工具</td><td>10, 17, 18, 22, 23, 25</td><td>人工，需 O3b 取值（K25）</td><td><span class="st hum">人工</span></td></tr></tbody></table>
 <h2 class="sec" id="cases">p0-spec §5 用例落点</h2>
 <div class="md">
 <table>
@@ -493,6 +493,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
   vehicle_speed_class_kmh: 250        # 车辆速度等级（C10 / 8.1）
   car: {kind: trailer, position_in_train: &quot;...&quot;}     # 7.4.2.3
   bogies: [{id: B1, wheelsets: [1, 2]}, {id: B2, wheelsets: [3, 4]}]
+  wheelset_positions_m: {&quot;1&quot;: 0.0, &quot;2&quot;: ..., &quot;3&quot;: ..., &quot;4&quot;: ...}   # K21：1 号为 0，严格递增，必填
   measurement_points:
     body:  [{id: body_1, label: &quot;1 位转向架中心偏一侧 1000 mm 地板&quot;, directions: [y, z]},
             {id: body_2, label: &quot;...&quot;, directions: [y, z]}]          # 有司机室时加 cab
@@ -535,7 +536,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
   stability:
     linear: {v_range_kmh: [lo, hi], coarse_step_kmh: ..., bracket_tol_kmh: 1.0,
              design_damping_ratio: ..., hunting_mode: {freq_band_hz: [..], dof_labels: [..]},
-             mac_min: ..., tracking_refine_min_step_kmh: ...}
+             mac_min: ..., freq_jump_max: ..., tracking_refine_min_step_kmh: ...}
     nonlinear: {v_range_kmh: [lo, hi], step_kmh: 5, directions: [up, down], amplitudes_m: [...],
                 settle_s: ..., observe_s: ..., signal: &quot;...&quot;, lc_amplitude_min: ..., growth_rate_tol: ...}
   rerun_scope: {allowed: {max_step_size: {min_factor: 0.25}, ...}, auto_adjustment: {...} | null}
@@ -920,7 +921,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 </tr>
 <tr>
 <td>A26</td>
-<td>工况中显式写出每段的 <code>[s_start, s_end)</code>；定长区段的段边界按规格 §1 整数索引；评定区起点 <code>eval_start_m</code> = 引入段终点（直线、大半径曲线）或圆曲线起点（小半径曲线）。定长区段的评定区能切出多于 N 个完整段时，全部完整段都写入 <code>segments</code>，末尾不足一段的残段丢弃（K2）。<strong>残段丢弃同样适用于构架判稳事件</strong>：事件观察范围 = 该运行全部完整段的并集（按 A19 由 <code>s_1</code> 换成时间区间）；范围外（引入段、残段及其后）的滤波输出有效性置否、记 <code>outside_segments</code> 无效区间——不产生峰、计数在此清零，半周期跨越范围边界的不产生峰；相邻完整段之间计数照常延续（S9）。滤波器本身仍对整条时程连续运行，观察范围只作用于输出有效性</td>
+<td>工况中显式写出每段的 <code>[s_start, s_end)</code>；定长区段的段边界按规格 §1 整数索引；评定区起点 <code>eval_start_m</code> = 引入段终点（直线、大半径曲线）或圆曲线起点（小半径曲线；P0 约束圆曲线起点 = 引入段终点，缓和曲线落在引入段内，K21）。评定区之后有引出段 <code>lead_out_m</code> = 全车轮对跨度，<code>t_end_s</code> = <code>track_length_m</code> / v（K21）。定长区段的评定区能切出多于 N 个完整段时，全部完整段都写入 <code>segments</code>，末尾不足一段的残段丢弃（K2）。<strong>残段丢弃同样适用于构架判稳事件</strong>：事件观察范围 = 该运行全部完整段的并集（按 A19 由 <code>s_1</code> 换成时间区间）；范围外（引入段、残段及其后）的滤波输出有效性置否、记 <code>outside_segments</code> 无效区间——不产生峰、计数在此清零，半周期跨越范围边界的不产生峰；相邻完整段之间计数照常延续（S9）。滤波器本身仍对整条时程连续运行，观察范围只作用于输出有效性</td>
 <td>段几何只有一个来源；K2 对轮轨力、运行品质、构架判稳一并生效</td>
 </tr>
 <tr>
@@ -980,7 +981,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 </tr>
 <tr>
 <td>A38</td>
-<td>非线性分岔：恒速分段，每个速度点从上一点的末态续算（A44）。<strong>初态来源</strong>：只有升速扫描的首点（<code>v_range_kmh</code> 下限）从零初态开始；升速其余各点从同一扫描上一点的末态续算，每点施加该幅值扰动；某幅值升速首次检出 <code>limit_cycle</code> 即为触发点，该幅值的升速扫描在此停止。该幅值的降速扫描首点 = 触发速度 − <code>step_kmh</code>，<code>initial_state_from</code> = 升速触发点运行（取其最新 attempt），不施加扰动；降速其余各点从上一降速点末态续算、不施加扰动，记录极限环消失点。升速未检出极限环的幅值不做降速，降速结果为 <code>not_started</code>（原因 <code>no_limit_cycle_in_upsweep</code>）。每个点分为四类：<code>decayed</code>（幅值 &lt; <code>lc_amplitude_min</code>，确认衰减）、<code>limit_cycle</code>（幅值 ≥ <code>lc_amplitude_min</code> 且对数幅值增长率绝对值 ≤ <code>growth_rate_tol</code>）、<code>undetermined</code>（其余，如仍在增长）、<code>solver_failed</code>（运行未成功）。只有 <code>decayed</code> 能作为"未观察到极限环"的区间端点；<code>undetermined</code>、<code>solver_failed</code> 不能充当端点，也不能支持"未检出"。区间端点按 K4：最低极限环点下方紧邻 <code>undetermined</code> / <code>solver_failed</code> 点时，下端向下取最近的 <code>decayed</code> 点并标 <code>widened_by_undetermined</code>、列出未定点；找不到 <code>decayed</code> 点时下端为 null、状态 <code>undetermined</code>；范围内只有 <code>decayed</code> 与 <code>undetermined</code> / <code>solver_failed</code> 点时状态为 <code>undetermined</code>，不写 <code>undetected</code>。一个点的分类取该点最新 attempt（A48）；最新 attempt 仍失败时该扫描无末态可续，停止，其后各点记 <code>not_scanned</code>，与 <code>solver_failed</code> 同样不能充当端点、不支持"未检出"。P0 不做 K4 中可选的"延长观察窗重算"。参数来自清单，无代码缺省；<code>step_kmh</code> &gt; 5 拒绝</td>
+<td>非线性分岔：恒速分段，每个速度点从上一点的末态续算（A44）。<strong>初态来源</strong>：只有升速扫描的首点（<code>v_range_kmh</code> 下限）从零初态开始；升速其余各点从同一扫描上一点的末态续算，每点施加该幅值扰动；某幅值升速首次检出 <code>limit_cycle</code> 即为触发点，该幅值的升速扫描在此停止。该幅值的降速扫描首点 = 触发速度 − <code>step_kmh</code>，<code>initial_state_from</code> = 升速触发点运行（取其最新 attempt），不施加扰动；降速其余各点从上一降速点末态续算、不施加扰动，记录极限环消失点。升速未检出极限环的幅值不做降速，降速结果为 <code>not_started</code>（原因 <code>no_limit_cycle_in_upsweep</code>）。每个点分为四类：<code>decayed</code>（幅值 &lt; <code>lc_amplitude_min</code>，确认衰减）、<code>limit_cycle</code>（幅值 ≥ <code>lc_amplitude_min</code> 且对数幅值增长率绝对值 ≤ <code>growth_rate_tol</code>）、<code>undetermined</code>（其余，如仍在增长）、<code>solver_failed</code>（运行未成功）。只有 <code>decayed</code> 能作为"未观察到极限环"的区间端点；<code>undetermined</code>、<code>solver_failed</code> 不能充当端点，也不能支持"未检出"；<code>undetected</code> 只收已完整执行到扫描上界且全部为 <code>decayed</code> 的扫描，<code>not_started</code> 的降速扫描不列入。区间端点按 K4：最低极限环点下方紧邻 <code>undetermined</code> / <code>solver_failed</code> 点时，下端向下取最近的 <code>decayed</code> 点并标 <code>widened_by_undetermined</code>、列出未定点；找不到 <code>decayed</code> 点时下端为 null、状态 <code>undetermined</code>；范围内只有 <code>decayed</code> 与 <code>undetermined</code> / <code>solver_failed</code> 点时状态为 <code>undetermined</code>，不写 <code>undetected</code>。一个点的分类取该点最新 attempt（A48）；最新 attempt 仍失败时该扫描无末态可续，停止，其后各点记 <code>not_scanned</code>，与 <code>solver_failed</code> 同样不能充当端点、不支持"未检出"。P0 不做 K4 中可选的"延长观察窗重算"。参数来自清单，无代码缺省；<code>step_kmh</code> &gt; 5 拒绝</td>
 <td>方法论 §2.2(1)、§6.1、§10.2；K4；"仍在增长"不能证明该速度没有极限环</td>
 </tr>
 <tr>
@@ -1047,7 +1048,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 </table>
 <hr />
 <h2 id="s-8-待人决定">8. 待人决定</h2>
-<p>以下各项会改变样本选择、验收口径或需要工程数据，规划阶段不替负责人决定。每项写明哪个 ticket 开工前要答复。O1、O2、O5 已由负责人决定（2026-12-02），见 <code>docs/conventions.md</code> K2、K3、K4；13、09、18 按这些条目实施，不再等待。</p>
+<p>以下各项会改变样本选择、验收口径或需要工程数据，规划阶段不替负责人决定。每项写明哪个 ticket 开工前要答复。O1、O2、O5 已由负责人决定（2026-12-02），见 <code>docs/conventions.md</code> K2、K3、K4；13、09、18 按这些条目实施，不再等待。O3、O4 已由负责人决定（2026-12-04），见 K25、K24。</p>
 <table>
 <thead>
 <tr>
@@ -1075,17 +1076,17 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 </tr>
 <tr>
 <td>O3</td>
-<td>方法论 §10.2 没有给出的必检阈值与稳定性判据取值：等效锥度容差、零频判别阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、线性稳定性设计阻尼比、MAC 下限与跟踪加密最小间距、非线性极限环幅值阈值与增长率容差、观察窗时长</td>
+<td>方法论 §10.2 没有给出的必检阈值与稳定性判据取值：等效锥度容差、零频判别阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、线性稳定性设计阻尼比、MAC 下限、频率跳变上限 <code>freq_jump_max</code>（K16）与跟踪加密最小间距、非线性极限环幅值阈值与增长率容差、观察窗时长</td>
 <td>决定工况能否提交和稳定性结果；属于工程数据，不能编造</td>
-<td>待答复。建议：代码不设缺省，全部由车型配置 / 任务单给出并随清单冻结（A30、A37、A38）；数值由工程师在 22、26 中提供</td>
-<td>22（自动 ticket 不受影响）</td>
+<td><strong>已决定（K25）</strong>：代码不设缺省，全部由车型配置 / 任务单给出并随清单冻结（A30、A37、A38）；数值由负责人指定的工程师给出，分两批：O3a（必检：锥度容差、零频阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、短时试算速度与时长）在 22 前，O3b（稳定性判据其余各项）在 26 前</td>
+<td>O3a：22；O3b：26（自动 ticket 不受影响）</td>
 </tr>
 <tr>
 <td>O4</td>
 <td>真实模型文件、由真实数据导出的金标准输入是否提交进本仓库（GOAL 要求金标准"入库"，CLAUDE.md 要求模型与结果数据不外传）</td>
 <td>数据保密策略</td>
-<td>待答复。建议：仓库不推送到外部远端时可提交；否则改为本地路径 + 哈希登记</td>
-<td>22、24</td>
+<td><strong>已决定（K24）</strong>：仓库有 GitHub 远端，真实模型与真实数据金标准都不提交，改为仓库外本地目录 + 哈希登记（模型记在 <code>models/&lt;vehicle&gt;/REVIEW.md</code>，金标准登记在 <code>tests/golden_cases/registry.yaml</code>、由 <code>SIMPACK_GOLDEN_DIR</code> 指向）；不含真实数据的算例照常提交。落在 22、24、25</td>
+<td>—</td>
 </tr>
 <tr>
 <td>O5</td>
@@ -1124,8 +1125,8 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <td>逐位一致只要求同版本同机器重放；数值用例按用例容差；依赖版本锁定</td>
 </tr>
 <tr>
-<td>O3、O4 未答复会使人工 ticket 22、24 停下（O1、O2、O5 已由 K2–K4 决定）</td>
-<td>负责人在 22、24 开工前答复</td>
+<td>O3 的工程取值未给出会使人工 ticket 22（O3a）、26（O3b）停下（O3、O4 的原则已由 K25、K24 决定）</td>
+<td>负责人指定工程师，O3a 在 22 前、O3b 在 26 前给出</td>
 </tr>
 <tr>
 <td>21 的实机记录缺某项能力（如锥度无法由求解器给出、线路输入格式不明），23 无法编码</td>
@@ -1161,7 +1162,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <p>Codex 第二轮计划评审（8 项）全部采纳，无不采纳项：1 → §8、A26、A38、§9、04、09、13、18、README（K2–K4 落地，去掉等待）；2 → A15、A48、§3.8、08、09；3 → A47、§3.4、§3.6、§3.7a、§3.10、02、03、12、13、14、15、08、09；4 → §3.1、§3.2、A45、03、19（源码快照与恢复）；5 → A44、§4.3、15、16、18（跨父子清单交接）；6 → 21、23；7 → A37、§3.5、O3、17、26；8 → 20 加 16、README。</p>
 <p>Codex 第三轮计划评审（7 项）全部采纳，无不采纳项：1 → §3.1、A45、03、08、19（Git 信息移到 <code>meta.impl_git</code>，补"有 Git → 无 Git 恢复后 ID 不变"测试）；2 → §3.2、§3.7a、A31、A49、12、14、15、23、26（通道映射不可变快照，绑定进必检依赖键、清单与运行，<code>adapter_mismatch</code>）；3 → §4.2、§3.10、A32、15、16（统一 <code>check_submittable</code>，覆盖 <code>submit_runs</code>、<code>execute_point</code>、<code>resume_batch</code> 与各类重试）；4 → §3.6、§3.10、A50、13、17、18（按 <code>case_id</code> / <code>condition_key</code> 分项返回）；5 → A38、18（只有升速首点零初态，降速首点引用升速触发点末态）；6 → A26、§3.8、05、08、10（K2 残段不参与构架事件计数，三处各补测试）；7 → A39、13、24、25、README（完整输入合同，<code>validate_cases</code>，24 改为依赖 02、03、13）。</p></div>
 <h2 class="sec" id="tickets">Ticket 详情</h2>
-<details class="ticket" id="t01"><summary><span class="tn">01</span><span class="tt">Python 工程、工具链与目录骨架</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: None</div><div class="md"><h5 id="要做什么">要做什么</h5>
+<details class="ticket" id="t01"><summary><span class="tn">01</span><span class="tt">Python 工程、工具链与目录骨架</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: None</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p>建立 uv 管理的 Python 3.12 工程，让 <code>.pipeline/check.sh</code> 从"空仓库放行"进入真正的门禁：</p>
 <ul>
 <li><code>pyproject.toml</code>：<code>requires-python = "&gt;=3.12,&lt;3.13"</code>；运行依赖 numpy、scipy、pandas、pyarrow、pyyaml；开发依赖（<code>[dependency-groups] dev</code>）pytest、ruff；<code>[tool.uv]</code> 写 <code>required-version = "&gt;=0.13"</code> 和 <code>package = false</code>；<code>[tool.pytest.ini_options]</code> 写 <code>pythonpath = ["."]</code>、<code>testpaths = ["tests"]</code>，并注册 marker <code>simpack: 需要授权工作站上的真实 Simpack</code>；ruff 基本配置（target-version py312）。</li>
@@ -1195,7 +1196,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>业务代码、配置文件内容（02 起）。</li>
 <li><code>tools/optimization/</code>、<code>mcp_server/</code>、<code>agent/</code>（P0 范围外，不建）。</li>
-</ul></div></details><details class="ticket" id="t02"><summary><span class="tn">02</span><span class="tt">标准配置库与车型配置</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t02"><summary><span class="tn">02</span><span class="tt">标准配置库与车型配置</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li>编写 <code>config/standards/GB_T5599_2019.yaml</code>：每个评定项目一条，含标准编号、版本、条款号、限值、比较符、速度分档、段数要求、滤波和处理顺序（方法论 §2.1"标准配置的最小内容"），分 <code>processing</code> / <code>assessment</code> 两部分（spec §3.3）。项目约定 C1–C14 写成配置项并注明出处（方法论 §2.4）。数值以摘录为准。</li>
 <li><code>tools/core/standard_config.py</code>：加载、结构校验、字段归属校验、计算 <code>processing_rev</code> / <code>assessment_rev</code>（纯函数 <code>compute_revs(config)</code>，A6）。提供按项目 ID 取适用性与限值的查询函数，以及 ΔP/P 按试验速度分档取限值、H 按 <code>a + P0/divisor</code> 取限值的函数。</li>
@@ -1226,16 +1227,20 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_vehicle_config_schema：<code>emu_synthetic.yaml</code> 通过校验；缺 <code>vehicle_class</code> 或 SubVar 缺单位 / 范围时报错。</li>
 <li>[ ] test_vehicle_rev：同一配置两次计算 <code>vehicle_rev</code> 相同；改动任一测点、轮对、SubVar 范围、载荷或 <code>preflight</code> 节中的一个值 → <code>vehicle_rev</code> 改变；只改 YAML 注释或键顺序 → 不变。</li>
 </ul>
+<h5 id="追加-负责人决定-K21-2026-12-04-由-t02e-实现">追加（负责人决定 K21，2026-12-04；由 t02e 实现）</h5>
+<ul>
+<li>车型配置增加 <code>wheelset_positions_m</code>：键为全部轮对号（字符串），值为米；1 号轮对为 0，按轮对号严格递增；必填，无代码缺省；缺失、键不全、非有限值或不递增 → <code>invalid_vehicle_config</code>。合成车型配置取合成值并注明"合成值"。</li>
+</ul>
 <h5 id="不做">不做</h5>
 <ul>
 <li>用例 D7、D8 的四态（09）；这里只测限值查询。</li>
 <li>必检阈值 <code>config/preflight.yaml</code>（14）。</li>
 <li>把配置版本写入存储（<code>register_standard_config</code>，13）。</li>
-</ul></div></details><details class="ticket" id="t03"><summary><span class="tn">03</span><span class="tt">不可变存储、记录哈希链与运行归档</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t03"><summary><span class="tn">03</span><span class="tt">不可变存储、记录哈希链与运行归档</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p>版本链 <code>approval → manifest → run → metric_artifact → evaluation</code> 的共用底座：</p>
 <ul>
 <li><code>tools/core/store.py</code>：<code>Store(root)</code>、<code>Store.default()</code>（spec §3.2：<code>SIMPACK_STORE</code> 或仓库下 <code>runs/</code>）；按记录类型读写（spec §3.2 目录布局）；只写一次；只追加的状态日志读写。通用配置快照接口 <code>put_config_snapshot(kind, rev, content)</code> / <code>get_config_snapshot(kind, rev)</code>（写到 <code>config_revs/&lt;kind&gt;/&lt;rev&gt;.json</code>；rev 末尾的 12 位哈希须与内容一致，读取时重算，不一致 → <code>hash_mismatch</code>），供 13 的标准配置注册、12、13 的车型配置快照（A47）与 23 的通道映射快照（<code>kind = "channel_maps"</code>，A49）共用。</li>
-<li><code>tools/core/records.py</code>：记录 <code>{id, kind, content, content_hash, meta}</code>；ID 生成（spec §3.1 前缀）；读取时重算哈希；父引用 <code>{id, content_hash}</code> 的校验函数 <code>verify_parent(record, parent_record)</code>。</li>
+<li><code>tools/core/records.py</code>：记录 <code>{id, kind, content, content_hash, meta}</code>；ID 生成（spec §3.1 前缀）；读取时重算哈希；父引用 <code>{id, hash}</code>（见 conventions K9、K14）的校验函数 <code>verify_parent(record, parent_record)</code>。</li>
 <li><code>tools/core/archive.py</code>：运行归档（spec §3.7）的写入与读取：Parquet 时间序列 + 单位元数据 + <code>__valid</code> 列；<code>result.json</code>；<code>data_hash</code> 按数组内容计算（A5）；可选的末态文件 <code>final_state.bin</code> 及其哈希（A44）。另提供指标证据表的 Parquet 读写（同样带单位与内容哈希）。</li>
 <li><code>tools/core/provenance.py</code>（A45）：</li>
 <li><code>implementation_info(*, store, repo_root=None)</code> → <code>{impl, impl_git}</code>：<code>impl</code> = spec §3.1 的 <code>{tools_hash, lock_hash, python_version, source_snapshot {id, hash}}</code>，调用方写进记录 <code>content</code>；<code>impl_git</code> = <code>{commit, dirty}</code>（取不到 git 信息时为 null，不报错），调用方写进记录 <code>meta</code>，<strong>不参与哈希</strong>。<code>repo_root</code> 缺省为 <code>tools</code> 包的导入根（spec §3.1）。同时把源码快照（<code>tools/**/*.py</code>、<code>pyproject.toml</code>、<code>uv.lock</code>、<code>.python-version</code> 的确定性 tar：按相对路径排序，mtime / uid / gid / 权限固定）写入 <code>&lt;store&gt;/impl/&lt;id&gt;.tar</code>，只写一次。不论 git 是否干净、有无提交，都写快照。供 08、09、12、15 写入记录 <code>content</code>。</li>
@@ -1260,7 +1265,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_archive_data_hash_content_based：同一数据写两次（不同文件路径）<code>data_hash</code> 相同；改一个值后不同。</li>
 <li>[ ] test_archive_final_state_hash：写入末态字节后读回逐字节相同、哈希一致；改动文件后读取报 <code>hash_mismatch</code>。</li>
 <li>[ ] test_provenance_impl：在 <code>tmp_path</code> 复制的仓库树上，改动 <code>tools/</code> 下任一 <code>.py</code> 文件 → <code>tools_hash</code> 与 <code>source_snapshot</code> 改变；改动 <code>uv.lock</code> → <code>lock_hash</code> 与 <code>source_snapshot</code> 改变；只改快照范围以外的文件 → 都不变；没有 git 时 <code>impl_git.commit</code> 为 null，快照照常写入；同一源码两次计算得到同一 <code>source_snapshot.id</code>（tar 逐字节相同）；<code>impl</code> 中没有任何 git 字段。</li>
-<li>[ ] test_provenance_restore_git_independent：在 <code>tmp_path</code> 用 <code>git init</code> + 提交建一个最小仓库树，取 <code>implementation_info</code> 得 A（<code>impl_git.commit</code> 非 null），并用 A 写一条记录（<code>impl</code> 进 <code>content</code>、<code>impl_git</code> 进 <code>meta</code>）；<code>restore_implementation(A.impl.source_snapshot, dest)</code> 到没有 <code>.git</code> 的空目录，以 <code>dest</code> 为 <code>repo_root</code> 再取得 B（<code>impl_git.commit</code> 为 null）→ <code>B.impl == A.impl</code>，用 B 写同一条记录得到同一记录 ID；再对仓库做一次只改 git 状态的操作（新增一个快照范围外文件并提交，使 commit 改变、<code>dirty</code> 改变）→ <code>impl</code> 与记录 ID 不变。</li>
+<li>[ ] test_provenance_restore_git_independent：在 <code>tmp_path</code> 用 <code>git init</code> + 提交建一个最小仓库树，取 <code>implementation_info</code> 得 A（<code>impl_git.commit</code> 非 null），并用 A 写一条记录（<code>impl</code> 进 <code>content</code>、<code>impl_git</code> 进 <code>meta</code>）；<code>restore_implementation(A.impl.source_snapshot, dest)</code> 到没有 <code>.git</code> 的空目录，以 <code>dest</code> 为 <code>repo_root</code> 再取得 B（<code>impl_git.commit</code> 为 null）→ <code>B.impl == A.impl</code>，用 B 写同一条记录得到同一记录 ID；再对仓库做只改 git 状态的操作并分别采集：初始提交后 <code>dirty</code> 为 false；新增一个快照范围外文件但不提交时 <code>dirty</code> 为 true、commit 不变；提交该文件后 <code>dirty</code> 为 false、commit 改变 → 三个状态下 <code>impl</code> 与记录 ID 始终不变。测试里所有 git 子进程设置 <code>GIT_CONFIG_GLOBAL=os.devnull</code>、<code>GIT_CONFIG_NOSYSTEM=1</code>，不读用户配置。</li>
 <li>[ ] test_provenance_restore_after_overwrite：在 <code>tmp_path</code> 仓库树里放一个最小模块 <code>tools/toy.py</code>（<code>def f(): return 1</code>），取 <code>impl</code> A；把它改成返回 2 并取 <code>impl</code> B；<code>restore_implementation(A.impl.source_snapshot, dest)</code> 后，<code>dest</code> 中的文件与 A 时刻逐字节相同（含 <code>uv.lock</code>），在子进程中以 <code>dest</code> 为导入根调用 <code>tools.toy.f()</code> 得 1；改动快照文件后恢复 → <code>hash_mismatch</code>。</li>
 <li>[ ] test_config_snapshot_store：<code>put_config_snapshot</code> 写入后 <code>get_config_snapshot</code> 取回内容相同；手工改动快照文件后读取 → <code>hash_mismatch</code>；rev 哈希与内容不符时写入被拒。</li>
 <li>[ ] test_store_default_root：未设 <code>SIMPACK_STORE</code> 时根目录为仓库下 <code>runs/</code>；设置后使用该路径。</li>
@@ -1269,7 +1274,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>manifest、approval、run、artifact、evaluation 的业务字段和生成工具（12、15、08、09）。</li>
 <li>HDF5。</li>
-</ul></div></details><details class="ticket" id="t04"><summary><span class="tn">04</span><span class="tt">数据网格：丢行检测、距离重采样、段边界与恒速检查</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t04"><summary><span class="tn">04</span><span class="tt">数据网格：丢行检测、距离重采样、段边界与恒速检查</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p><code>tools/metrics/grid.py</code>，实现规格 §1 的全部规则，作为纯函数（输入数组与参数，输出数组、掩码与问题清单）：</p>
 <ol>
 <li><code>detect_dropped_rows(t, fs, tol)</code>：按 <span class="math">\(r_i = (t_{i+1}-t_i) f_s\)</span>、<span class="math">\(n_i = \mathrm{round}(r_i)\)</span> 处理；返回插入无效样本后的时间基、各通道数据与有效性，或报错。</li>
@@ -1307,7 +1312,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>2 m 窗与统计（06）；滤波（05）。</li>
 <li>用例 D16 的整段判定（06，复用本 ticket 的函数）。</li>
-</ul></div></details><details class="ticket" id="t05"><summary><span class="tn">05</span><span class="tt">C7 滤波器与构架横向稳定性（取峰、事件计数）</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t05"><summary><span class="tn">05</span><span class="tt">C7 滤波器与构架横向稳定性（取峰、事件计数）</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/filters.py</code>：</li>
 <li><code>design_bandpass(f_lo, f_hi, fs, order)</code> 返回 <code>scipy.signal.butter(order, [f_lo, f_hi], btype='bandpass', fs=fs, output='sos')</code>。</li>
@@ -1353,7 +1358,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>运行品质、W（07）。</li>
 <li>把峰序列写进指标产物、在 <code>evaluate</code> 中计数与出四态（08、10）。</li>
-</ul></div></details><details class="ticket" id="t06"><summary><span class="tn">06</span><span class="tt">轮轨力处理链（力映射、2 m 窗、段样本、跨段分位、标准等效轮对）</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 04</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t06"><summary><span class="tn">06</span><span class="tt">轮轨力处理链（力映射、2 m 窗、段样本、跨段分位、标准等效轮对）</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 04</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/wheel_rail.py</code>：</li>
 <li>力映射（C12、规格 §2）：由 <code>Fw_jk_{x,y,z}</code>（kN）得 <span class="math">\(F^r = -F^w\)</span>、<span class="math">\(P\)</span>、<span class="math">\(Q\)</span>（左右轮符号不同）、<span class="math">\((Q/P)_{jk} = \max(Q,0)/P\)</span>、<span class="math">\(\Delta P_{jk}/\bar P_j = (P^{st}_{jk} - P_{jk})/\bar P_j\)</span>、<span class="math">\(H_j = F^r_{j1,y} + F^r_{j2,y}\)</span>（统计取绝对值）。全部在距离网格上计算（输入为 04 重采样后的网格数组）。</li>
@@ -1392,7 +1397,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>用例 D1、D2、D2b、D4、D4b、D7、D8、D9、D15 与 D10 的四态部分（09，需要评价工具）。</li>
 <li>证据写入产物（08）。</li>
-</ul></div></details><details class="ticket" id="t07"><summary><span class="tn">07</span><span class="tt">运行品质与 Sperling 平稳性指标 W</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 05</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t07"><summary><span class="tn">07</span><span class="tt">运行品质与 Sperling 平稳性指标 W</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 05</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/ride_quality.py</code>：</li>
 <li>用 05 的 <code>design_bandpass</code> / <code>causal_filter_with_validity</code>（0.4–40 Hz，processing）滤波；</li>
@@ -1431,7 +1436,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>W6、W7、W12 与 Q1、Q2 的等级 / 比较 / 四态（10）。</li>
 <li>曲线、道岔上 W 的可选补充点（spec §1.2）。</li>
-</ul></div></details><details class="ticket" id="t08"><summary><span class="tn">08</span><span class="tt">compute_metrics、指标注册表与证据产物</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 04, 05, 06, 07, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t08"><summary><span class="tn">08</span><span class="tt">compute_metrics、指标注册表与证据产物</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 04, 05, 06, 07, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/registry.py</code>：一次注册 P0 的 8 个指标（<code>QP</code>、<code>dPP</code>、<code>H_gbt</code>、<code>ride_quality_ty</code>、<code>ride_quality_tz</code>、<code>sperling_y</code>、<code>sperling_z</code>、<code>frame_acc_y</code>），每个声明所需原始通道与单位。其他任何 ID（如 <code>nmv</code>、<code>YQ_en</code>、<code>SumY_en</code>、<code>H_axlebox_en</code>）→ <code>ToolError("unsupported_metric")</code>。本 ticket 之后不再修改此文件。</li>
 <li><code>tools/metrics/artifact.py</code>：metric_artifact 的 <code>content</code> 结构（spec §3.8）、构造与读取；证据表写成 Parquet（03 的接口）。</li>
@@ -1475,7 +1480,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>越限、事件、报警、四态（09、10）；<code>recompute_metrics</code>（11）。</li>
 <li>通过 15 的工具创建清单（构造器直接写记录）。</li>
-</ul></div></details><details class="ticket" id="t09"><summary><span class="tn">09</span><span class="tt">evaluate：四态决策表、车辆级聚合与轮轨力项目、项目安全报警</span><span class="st ">待做</span></summary><div class="meta">自动（按 K3） · Blocked by: 01, 02, 03, 08</div><div class="md"><blockquote>
+</ul></div></details><details class="ticket" id="t09"><summary><span class="tn">09</span><span class="tt">evaluate：四态决策表、车辆级聚合与轮轨力项目、项目安全报警</span><span class="st done">已完成</span></summary><div class="meta">自动（按 K3） · Blocked by: 01, 02, 03, 08</div><div class="md"><blockquote>
 <p>D2"报告显示"、V8"报告并列报警清单"的 P0 验收口径已由负责人决定，见 <code>docs/conventions.md</code> K3：P0 验收结构化结果中的 <code>display_value</code> 与并列的 <code>project_alarms</code>，报告部分不在本 ticket 验收。</p>
 </blockquote>
 <h5 id="要做什么">要做什么</h5>
@@ -1530,7 +1535,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>构架判稳、运行品质、W 的行与 <code>sperling_segment_exceed</code>（10）。</li>
 <li><code>reevaluate</code>、<code>recompute_metrics</code>（11）。</li>
 <li>报告生成与 G4（P1）。</li>
-</ul></div></details><details class="ticket" id="t10"><summary><span class="tn">10</span><span class="tt">evaluate：构架判稳、运行品质与 W 的四态和报警</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 05, 07, 08, 09</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t10"><summary><span class="tn">10</span><span class="tt">evaluate：构架判稳、运行品质与 W 的四态和报警</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 05, 07, 08, 09</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p>在 09 的行构造框架中加入三类构造器，并去掉 09 的 <code>pending_metric</code> 跳过：</p>
 <ul>
 <li><strong>frame_acc_y</strong>：在评价时用产物中的峰序列与无效区间调用 05 的 <code>count_events</code>，阈值与次数取 <code>assessment.frame_stability</code>。事件观察范围按 K2 / A26 限定在全部完整段的并集内：只用产物中观察范围内的峰，<code>outside_segments</code> 区间按无效区间处理（计数清零），完整段之间连续计数；若读到时刻落在 <code>observation_window</code> 外的峰，视为产物错误报 <code>integrity_error</code>，不计数。每行（工况键、速度级）：完整段观察范围内任一有效区间检出事件 → 不满足（<code>detected_events</code> 列出起止时刻、里程、峰数）；无事件且有效判稳段数 ≥ 标准段数、所需运行全部完成、通道齐全、在适用域内 → 满足；否则证据不足（规格 §4.2 第 5、6 条）。</li>
@@ -1566,7 +1571,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li><code>reevaluate</code>（R3 在 11）。</li>
 <li>曲线、道岔上 W 的可选补充点。</li>
-</ul></div></details><details class="ticket" id="t11"><summary><span class="tn">11</span><span class="tt">reevaluate、recompute_metrics 与复评一致性（R1–R3）</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 08, 09, 10, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t11"><summary><span class="tn">11</span><span class="tt">reevaluate、recompute_metrics 与复评一致性（R1–R3）</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 08, 09, 10, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/recompute.py</code>：<code>recompute_metrics(source_run_ids, processing_rev, *, store)</code>：</li>
 <li><code>processing_rev</code> 必须已在存储中登记；</li>
@@ -1598,7 +1603,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <h5 id="不做">不做</h5>
 <ul>
 <li>新增规则版本的管理界面；配置注册沿用 13 的 <code>register_standard_config</code>。</li>
-</ul></div></details><details class="ticket" id="t12"><summary><span class="tn">12</span><span class="tt">求解器适配器接口、假求解器、SubVar 读写与结果完整性校验</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t12"><summary><span class="tn">12</span><span class="tt">求解器适配器接口、假求解器、SubVar 读写与结果完整性校验</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p><code>tools/simpack_io/</code>：</p>
 <ul>
 <li><code>adapter.py</code>：适配器协议（A35）：</li>
@@ -1642,7 +1647,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>真实 Simpack 适配器、<code>.subvar</code> 文件格式、导出解析、通道映射（23，依赖实机记录）。</li>
 <li>作业状态机、提交与重试（15、16）。</li>
-</ul></div></details><details class="ticket" id="t13"><summary><span class="tn">13</span><span class="tt">配置版本注册与工况矩阵生成器 build_case_matrix</span><span class="st ">待做</span></summary><div class="meta">自动（按 K2） · Blocked by: 01, 02, 03</div><div class="md"><blockquote>
+</ul></div></details><details class="ticket" id="t13"><summary><span class="tn">13</span><span class="tt">配置版本注册与工况矩阵生成器 build_case_matrix</span><span class="st done">已完成</span></summary><div class="meta">自动（按 K2） · Blocked by: 01, 02, 03</div><div class="md"><blockquote>
 <p>定长区段多于 N 个完整段时的样本选择已由负责人决定，见 <code>docs/conventions.md</code> K2：用全部完整段，末尾残段丢弃。</p>
 </blockquote>
 <h5 id="要做什么">要做什么</h5>
@@ -1653,6 +1658,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>直线：V_max = max(1.1 v_mopr, v_mopr + 10)；速度级 = 步长网格 ∪ {V_max, v_mopr}（A28）；直向道岔：网格 ∪ 选定上限；大 / 小半径曲线、侧向道岔：只有选定上限一个速度（缺省 1.1 v_opr；低于它须给理由且不低于 v_opr）；</li>
 <li>生成后校验必需端点，缺失 → 拒绝（<code>missing_required_endpoints</code> 列出区段与速度）；</li>
 <li>段长：定长区段按表取缺省值并校验 ±10%；小半径曲线 70 m（圆曲线不足 70 m 时整条为一段，从圆曲线起点切）；道岔每个道岔区一段；N 小于标准段数 → 拒绝；</li>
+<li>引出段与运行时长（conventions K21）：<code>lead_out_m</code> = 车型快照 <code>wheelset_positions_m</code> 的全车跨度；<code>track_length_m</code> = 引入段 + 评定区 + 引出段；<code>t_end_s</code> = <code>track_length_m</code> / v；小半径曲线不建模缓和曲线，<code>eval_start_m</code> = 圆曲线起点 = <code>lead_in_m</code>；</li>
 <li>长度：引入段 = ceil(max(500 m, 10 s·v))；直线 = max(N·l, W 要求) + 引入段，其中 W 必评速度级（直线 ≤ v_mopr 且任务含 ride）的 W 要求 = 1.05 × 125 s × v；大半径曲线 = N·l + 引入段；</li>
 <li>维度：正反方向（动车组缺一个 → 拒绝）、载荷（须含整备；AW3 标为扩展）、接触状态；小半径曲线、道岔按 <code>n_passes</code> 展开独立通过，各用不同种子（A29）；</li>
 <li>每个工况写出 spec §3.6 的全部字段，包括显式段几何（A26；定长区段写入评定区内的全部完整段，末尾不足一段的残段丢弃，K2）、<code>w_required</code>、<code>condition_key</code>、<code>test_speed_kmh</code>、<code>vehicle_speed_class_kmh</code>、<code>t_end_s</code>；</li>
@@ -1684,13 +1690,19 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_case_matrix_stability_params：<code>bracket_tol_kmh</code> = 2 → 拒绝；非线性 <code>step_kmh</code> = 10 → 拒绝；合法参数原样出现在工况中；2 个方向 × 1 个载荷 × 2 个接触状态 → 线性、非线性工况各 4 个，<code>condition_key</code> 形如 <code>stability|forward|AW0|lma_new</code> 且同类内互不相同。</li>
 <li>[ ] test_validate_cases：<code>build_case_matrix</code> 的输出通过 <code>validate_cases</code>；删一个必需字段、<code>case_id</code> 重复、<code>segments</code> 不首尾相接、<code>vehicle_speed_class_kmh</code> 与快照不符 → 各自 <code>invalid_case</code> 并列出工况与字段。</li>
 <li>[ ] test_case_matrix_rev_deterministic：同一任务与同一配置版本 → 同一 <code>matrix_rev</code>。</li>
-<li>[ ] test_config_registry：注册后能按 rev 取回快照；同 label 不同内容 → <code>rev_label_conflict</code>；配对可查询。</li>
+<li>
+<p>[ ] test_config_registry：注册后能按 rev 取回快照；同 label 不同内容 → <code>rev_label_conflict</code>；配对可查询。</p>
+</li>
+<li>
+<p>[ ] test_case_matrix_lead_out_K21：车型轮对位置非零轴距（如 0、2.5、17.5、20 m）→ 每个时域工况 <code>lead_out_m</code> = 20 m，<code>track_length_m</code> = 引入段 + 评定区 + 20 m，<code>t_end_s</code> = <code>track_length_m</code> / v；正反两个方向下，按轮对位置算出的各轮对在 <code>t_end_s</code> 时的坐标都 ≥ 评定区终点（最后一段完整覆盖）；负例：不加引出段的变体使后方轮对坐标 &lt; 评定区终点，能被本断言发现。</p>
+</li>
+<li>[ ] test_case_matrix_small_curve_eval_start_K21：小半径曲线工况 <code>eval_start_m</code> = <code>lead_in_m</code>，唯一一段从 <code>eval_start_m</code> 开始。</li>
 </ul>
 <h5 id="不做">不做</h5>
 <ul>
 <li>空簧失气、减振器失效、项目预评估点、曲线 / 道岔上的 W 补充点（spec §1.2）。</li>
 <li>线路几何到 Simpack 轨道文件的转换（23）。</li>
-</ul></div></details><details class="ticket" id="t14"><summary><span class="tn">14</span><span class="tt">求解前必检 baseline_preflight / case_preflight</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t14"><summary><span class="tn">14</span><span class="tt">求解前必检 baseline_preflight / case_preflight</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>config/preflight.yaml</code>：方法论 §10.2 的必检阈值并注明出处：每轮轮重与设计值偏差 ≤ 1%；平衡残差（最大残余力）≤ 整车重力的 0.1%；低速模态频率偏差 ≤ 3%。</li>
 <li><code>tools/runner/preflight.py</code>：</li>
@@ -1733,7 +1745,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>清单冻结与提交控制（15）。</li>
 <li>按 TB/T 3332 自行计算等效锥度（spec §1.2）。</li>
-</ul></div></details><details class="ticket" id="t15"><summary><span class="tn">15</span><span class="tt">运行清单、G1 审批、submit_runs 与作业状态机</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13, 14</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t15"><summary><span class="tn">15</span><span class="tt">运行清单、G1 审批、submit_runs 与作业状态机</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13, 14</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p><code>tools/runner/</code>：</p>
 <ul>
 <li><code>manifest.py</code>：<code>create_manifest(model_rev, matrix_rev, standard_config_rev, preflight_ids, rerun_scope, solver_settings, *, adapter, store)</code>：校验各输入记录哈希；把 <code>adapter.binding()</code> 写进清单 <code>adapter</code> 字段（A49），依赖键按该绑定重算；每个工况都要有通过的必检结果，否则拒绝（<code>preflight_failed</code>，列出工况）；用 14 的 <code>expected_dependency_key</code> 按本清单的模型、工况与当前必检配置重算每项检查应有的依赖键，与所引用必检记录的键逐项比对（模型、车辆参数覆盖、载荷、接触状态、线路与方向、阈值与基准配置哈希），不一致 → <code>preflight_mismatch</code>（列出工况、检查项与不一致的字段）；<code>vehicle_rev</code> 取自矩阵并校验快照哈希；模型带 <code>vehicle_rev</code>（经 <code>set_subvars</code>）时须与矩阵一致，否则 <code>vehicle_config_mismatch</code>（A47）；生成不可变清单（spec §3.7a，含 <code>vehicle_rev</code>、<code>solver_settings</code>、<code>impl</code>），返回 <code>{manifest_id, hash}</code>。审批不进入清单内容。</li>
@@ -1778,7 +1790,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>两类重试、子清单与 G3（16）。</li>
 <li>License token 池与并发（spec §1.2）。</li>
-</ul></div></details><details class="ticket" id="t16"><summary><span class="tn">16</span><span class="tt">两类重试、子清单与 G3</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 03, 12, 14, 15</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t16"><summary><span class="tn">16</span><span class="tt">两类重试、子清单与 G3</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 03, 12, 14, 15</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p><code>tools/runner/retry.py</code>（可小幅改 15 的 <code>batch.py</code> / <code>manifest.py</code> / <code>submit_check.py</code> 以接入）：</p>
 <ul>
 <li>重试运行与原运行同一 <code>case_id</code>；子清单的工况沿用父清单的工况（<code>case_id</code> 不变）。重试 <code>execute_point</code> 建的稳定性求解点时，保留原运行的 <code>point_params</code>、<code>initial_state</code>、<code>perturbation</code>、<code>export_final_state</code>（spec §4.3）。</li>
@@ -1813,11 +1825,16 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <h5 id="不做">不做</h5>
 <ul>
 <li>G3 的人工处理界面（只置标志并保留原因）。</li>
-</ul></div></details><details class="ticket" id="t17"><summary><span class="tn">17</span><span class="tt">线性稳定性工具 linear_stability</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13, 15, 16</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t17"><summary><span class="tn">17</span><span class="tt">线性稳定性工具 linear_stability</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 02, 03, 12, 13, 15, 16</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/metrics/stability_linear.py</code>（纯算法，输入特征值 / 振型序列）：</li>
 <li>阻尼比 ζ = −Re(λ)/|λ|；</li>
-<li>模态跟踪：相邻速度点之间按振型 MAC 用 <code>scipy.optimize.linear_sum_assignment</code> 配对，再检查频率连续性；配对 MAC 低于 <code>mac_min</code> 时标 <code>tracking_ambiguous</code>，并在两点之间加密后重试；相邻两点间距已 &lt; <code>tracking_refine_min_step_kmh</code> 仍不明确 → 停止加密，该区间记为跟踪不明确；</li>
+<li>模态跟踪：相邻速度点之间按振型 MAC 用 <code>scipy.optimize.linear_sum_assignment</code> 配对，再检查频率连续性（conventions K16）。两项检查都作用于蛇行模态的配对，并覆盖最终点集中每一对相邻点（含加密点和二分中点）：<ul>
+<li>MAC：配对 MAC &lt; <code>mac_min</code> → 不明确；</li>
+<li>频率连续性：频率 f = |Im λ|/(2π)，相对跳变 r = |f_b − f_a| / f_a（a 为两点中速度较低者）；r &gt; <code>freq_jump_max</code> → 不明确；f_a = 0 → 不明确；r = <code>freq_jump_max</code> 不算不明确；</li>
+<li>任一项不明确即标 <code>tracking_ambiguous</code>，在两点之间加密后重试；相邻两点间距已 &lt; <code>tracking_refine_min_step_kmh</code> 仍不明确 → 停止加密，该区间记为跟踪不明确；</li>
+</ul>
+</li>
 <li>蛇行模态识别：在起始速度点，取频率在 <code>hunting_mode.freq_band_hz</code> 内、在 <code>hunting_mode.dof_labels</code> 上振型占比最大的模态；</li>
 <li>过零夹逼：在粗网格上找蛇行模态 ζ 由正变为非正的相邻两点，二分（每个中点是一个新的求解点）直到区间宽度 ≤ <code>bracket_tol_kmh</code>；</li>
 <li>设计裕度速度：同法夹逼 ζ = <code>design_damping_ratio</code>；</li>
@@ -1835,7 +1852,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <h5 id="规则">规则</h5>
 <ul>
 <li>方法论 §2.2(1)、§5 步骤 6 第 3 条、§7 示例 6、§10.2（区间宽度 ≤ 1 km/h）；已定决策 A37、A43、A48、A50。</li>
-<li>参数全部来自清单中的工况（含 <code>mac_min</code>、<code>tracking_refine_min_step_kmh</code>），无代码缺省；缺参数 → <code>invalid_case</code>。</li>
+<li>参数全部来自清单中的工况（含 <code>mac_min</code>、<code>freq_jump_max</code>、<code>tracking_refine_min_step_kmh</code>），无代码缺省；缺参数 → <code>invalid_case</code>。这三个参数的工程取值待 O3（conventions K16）；测试用合成值，代码和测试都不得把某个值当作推荐值或缺省值。</li>
 <li>任何 <code>undetermined</code> 都不得输出 <code>not_detected</code>。</li>
 <li>线性结果只输出线性结果，不引用非线性或构架判稳结果。</li>
 <li>测试用 12 的假求解器注入合成特征值序列；预期临界速度由合成公式解析给出，不取自被测代码。</li>
@@ -1853,13 +1870,21 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_linear_unstable_at_scan_start：合成 v_c 低于 <code>v_range_kmh</code> 下限 → <code>v_linear</code> 为 <code>crossed_at_scan_start</code>，<code>scan_lower_bound</code> 为下限，不是 <code>not_detected</code>，也不是包含下限的假区间。</li>
 <li>[ ] test_linear_design_threshold_crossed_at_start：起点 ζ 已低于 <code>design_damping_ratio</code>、但 v_c 在范围内 → <code>v_design_margin</code> 为 <code>crossed_at_scan_start</code>，<code>v_linear</code> 照常夹逼得到包含 v_c 的区间。</li>
 <li>[ ] test_linear_solver_failed_point：ζ 始终为正，但范围中间一个粗网格点被脚本化为求解失败 → <code>undetermined</code>（<code>reason: solver_failed</code>），<code>failed_points</code> 列出该点，不输出 <code>not_detected</code>；v_c 在范围内且失败点在 v_c 以下 → <code>undetermined</code>，候选区间一并给出；失败点在已找到区间以上 → 正常 <code>bracketed</code>。二分中点失败 → <code>undetermined</code>，给出失败前的区间。</li>
-<li>[ ] test_linear_persistent_low_mac：两点之间的振型被构造为在任何加密下 MAC 都 &lt; <code>mac_min</code> → 加密在间距 &lt; <code>tracking_refine_min_step_kmh</code> 后停止（求解点总数不超过由该间距算出的上界），结果 <code>undetermined</code>（<code>reason: tracking_ambiguous</code>），给出该区间，不输出 <code>not_detected</code>。</li>
+<li>
+<p>[ ] test_linear_persistent_low_mac：两点之间的振型被构造为在任何加密下 MAC 都 &lt; <code>mac_min</code> → 加密在间距 &lt; <code>tracking_refine_min_step_kmh</code> 后停止（求解点总数不超过由该间距算出的上界），结果 <code>undetermined</code>（<code>reason: tracking_ambiguous</code>），给出该区间，不输出 <code>not_detected</code>。</p>
+</li>
+<li>
+<p>[ ] test_linear_freq_jump_refined：MAC 在所有点上都 ≥ <code>mac_min</code>，蛇行模态频率随速度连续但陡峭变化，使某对粗网格相邻点的 r &gt; <code>freq_jump_max</code>、加密后各相邻点 r ≤ <code>freq_jump_max</code> → 在该对点之间发生加密，最终结果与解析 v_c 一致（<code>bracketed</code> 且包含 v_c），不是 <code>undetermined</code>。</p>
+</li>
+<li>[ ] test_linear_persistent_freq_jump：MAC 在任何加密下都 ≥ <code>mac_min</code>，但蛇行模态频率在两点之间有阶跃（任何加密下都有一对相邻点 r &gt; <code>freq_jump_max</code>）→ 加密在间距 &lt; <code>tracking_refine_min_step_kmh</code> 后停止（求解点总数不超过由该间距算出的上界），结果 <code>undetermined</code>（<code>reason: tracking_ambiguous</code>），给出该区间，不输出 <code>not_detected</code>。</li>
+<li>[ ] test_linear_freq_jump_boundary：用二进制可精确表示的值构造 r 恰等于 <code>freq_jump_max</code>（如 f_a = 2.0 Hz、f_b = 2.5 Hz、<code>freq_jump_max</code> = 0.25）→ 不算不明确，该对点之间不加密；f_b 改为 2.5 Hz 以上一个可表示的值（<code>math.nextafter</code>）→ 不明确，加密。</li>
+<li>[ ] test_linear_missing_tracking_params：工况的 <code>stability_params</code> 缺 <code>freq_jump_max</code>（或 <code>mac_min</code>、<code>tracking_refine_min_step_kmh</code> 中任一项）→ <code>invalid_case</code>，不执行任何求解点。</li>
 </ul>
 <h5 id="不做">不做</h5>
 <ul>
 <li>真实模型上的验证（26）。</li>
 <li>根轨迹绘图。</li>
-</ul></div></details><details class="ticket" id="t18"><summary><span class="tn">18</span><span class="tt">非线性分岔工具 nonlinear_bifurcation</span><span class="st ">待做</span></summary><div class="meta">自动（按 K4） · Blocked by: 01, 02, 03, 12, 13, 15, 16</div><div class="md"><blockquote>
+</ul></div></details><details class="ticket" id="t18"><summary><span class="tn">18</span><span class="tt">非线性分岔工具 nonlinear_bifurcation</span><span class="st done">已完成</span></summary><div class="meta">自动（按 K4） · Blocked by: 01, 02, 03, 12, 13, 15, 16</div><div class="md"><blockquote>
 <p><code>undetermined</code> / <code>solver_failed</code> 点的处理口径已由负责人决定，见 <code>docs/conventions.md</code> K4（spec A38）。</p>
 </blockquote>
 <h5 id="要做什么">要做什么</h5>
@@ -1870,7 +1895,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li><code>tools/runner/nonlinear_bifurcation.py</code>：<code>nonlinear_bifurcation(manifest_id, case_ids, *, adapter, store)</code>：要求清单已审批；每个工况独立扫描（A50）。恒速分段续算——每个速度点经 15 的 <code>execute_point(..., initial_state_from=&lt;来源 run_id&gt;, export_final_state=True)</code> 从来源运行的末态继续（A44）。初态来源（A38）：<strong>只有升速扫描的首点</strong>（<code>v_range_kmh</code> 下限）从零初态开始（<code>initial_state_from=None</code>）；升速其余各点的来源是同一扫描上一点；降速首点的来源是同一幅值升速触发点（首个 <code>limit_cycle</code> 点）的运行，其余降速点的来源是上一降速点。一个点的结果取其最新 attempt（A48）：若该点由 16 重试成功（运行在子清单下），用重试运行的分类与末态，下一点以重试运行为 <code>initial_state_from</code> 继续（A44 跨清单交接）；最新 attempt 仍未成功 → <code>solver_failed</code>；该扫描没有可续算的末态，在此点停止，其后的点不执行、记为 <code>not_scanned</code>（与 <code>solver_failed</code> 一样不能充当端点、不支持"未检出"）：</li>
 <li>升速：对每个扰动幅值，从 <code>v_range_kmh</code> 下限按 <code>step_kmh</code> 逐点升速，每点施加该幅值扰动；首次检出 <code>limit_cycle</code> 即记录触发速度，该幅值升速在此停止；</li>
 <li>降速：首点速度 = 触发速度 − <code>step_kmh</code>，<code>initial_state_from</code> = 升速触发点运行（取其最新 attempt），不施加扰动；之后逐点降速、不施加扰动，记录极限环消失点（必须是 <code>decayed</code> 点）；升速未检出极限环的幅值不做降速，降速结果记 <code>not_started</code>（<code>no_limit_cycle_in_upsweep</code>）；</li>
-<li>返回 <code>{results: [...]}</code>，每个传入工况一项（A50，按 <code>case_ids</code> 顺序；工况之间不合并；<code>case_ids</code> 重复或含非 <code>nonlinear_bifurcation</code> 工况 → <code>invalid_case</code>），每项含 <code>case_id</code>、<code>condition_key</code>、<code>limit_cycle_range</code>（已观察到极限环的最低速度点与其下方的区间端点，方法论 §6.1）、<code>per_sweep</code>（每个扫描方向 up / down、每个幅值的结果）、<code>undetected</code>（扫描上界内全部点为 <code>decayed</code> 的扫描方向 / 幅值）、<code>undetermined_points</code>（含 <code>solver_failed</code> 点）、<code>scan_upper_bound</code>、<code>bifurcation_data</code>（速度、扫描方向、幅值、稳态包络幅值、分类、run_id、初态来源 run_id 与末态哈希）。</li>
+<li>返回 <code>{results: [...]}</code>，每个传入工况一项（A50，按 <code>case_ids</code> 顺序；工况之间不合并；<code>case_ids</code> 重复或含非 <code>nonlinear_bifurcation</code> 工况 → <code>invalid_case</code>），每项含 <code>case_id</code>、<code>condition_key</code>、<code>limit_cycle_range</code>（已观察到极限环的最低速度点与其下方的区间端点，方法论 §6.1）、<code>per_sweep</code>（每个扫描方向 up / down、每个幅值的结果）、<code>undetected</code>（已完整执行到扫描上界、且全部点为 <code>decayed</code> 的扫描方向 / 幅值；<code>not_started</code> 的降速扫描不列入）、<code>undetermined_points</code>（含 <code>solver_failed</code> 点）、<code>scan_upper_bound</code>、<code>bifurcation_data</code>（速度、扫描方向、幅值、稳态包络幅值、分类、run_id、初态来源 run_id 与末态哈希）。</li>
 </ul>
 <h5 id="规则">规则</h5>
 <ul>
@@ -1886,7 +1911,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_nonlinear_upsweep_large_amplitude：大扰动升速 → 触发速度低于小扰动结果，等于解析式给出的网格点。</li>
 <li>[ ] test_nonlinear_downsweep_fold：降速 → 极限环一直保持到网格上最后一个 ≥ v_F 的点，消失点为其下一个网格点。</li>
 <li>[ ] test_nonlinear_range_interval：<code>limit_cycle_range</code> = （最高的未观察到极限环的点，已观察到极限环的最低点），与解析式一致。</li>
-<li>[ ] test_nonlinear_undetected：扫描范围上界低于 v_F → 各方向各幅值均列入 <code>undetected</code>，<code>scan_upper_bound</code> 为上界。</li>
+<li>[ ] test_nonlinear_undetected：扫描范围上界低于 v_F → 每个幅值的升速扫描（已完整执行到上界且全部为 <code>decayed</code>）列入 <code>undetected</code>，<code>scan_upper_bound</code> 为上界；每个幅值的降速在 <code>per_sweep</code> 中为 <code>not_started</code>（<code>no_limit_cycle_in_upsweep</code>），不列入 <code>undetected</code>；假求解器没有收到任何降速运行。</li>
 <li>[ ] test_nonlinear_classification：合成衰减、稳定极限环、仍在增长三种包络和一次发散运行 → 分别为 <code>decayed</code>、<code>limit_cycle</code>、<code>undetermined</code>、<code>solver_failed</code>。</li>
 <li>[ ] test_nonlinear_continuation_not_reinitialized：升速首点的运行记录 <code>initial_state</code> 为 null；升速其余各点与降速非首点的 <code>initial_state</code> 指向同一扫描上一点的 run_id 与末态哈希；负例：测试内把 <code>initial_state_from</code> 替换为 None（每点从零初态加小幅值扰动重新开始）的变体，降速时极限环在 v_H 以下立即消失，与解析消失点（v_F 以下第一个网格点）不同，证明本组断言能发现该错误。</li>
 <li>[ ] test_nonlinear_downsweep_first_point_source：某幅值升速在触发速度 v_T 检出极限环 → 降速首点速度 = v_T − <code>step_kmh</code>，其运行记录 <code>initial_state.run_id</code> 等于升速 v_T 点的 run_id、<code>initial_state.hash</code> 等于该运行 <code>result.json.final_state.hash</code>，<code>perturbation</code> 为 null；假求解器收到的初态逐字节等于该末态；降速首点不是零初态。升速未检出极限环的幅值 → 没有任何降速运行，<code>per_sweep</code> 中该幅值降速为 <code>not_started</code>（<code>no_limit_cycle_in_upsweep</code>）。</li>
@@ -1903,7 +1928,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>真实模型上的验证（26）。</li>
 <li>分岔图绘图。</li>
 <li>K4 中可选的"在未定点延长观察窗重算一次"（P0 不做）。</li>
-</ul></div></details><details class="ticket" id="t19"><summary><span class="tn">19</span><span class="tt">合成数据端到端演示与重放</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 08, 10, 13, 14, 15</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t19"><summary><span class="tn">19</span><span class="tt">合成数据端到端演示与重放</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 08, 10, 13, 14, 15</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
 <li><code>tools/runner/demo_synthetic.py</code>（<code>uv run python -m tools.runner.demo_synthetic --store &lt;dir&gt; --out &lt;file&gt;</code>）：只用合成数据和假求解器跑完整链路：
   任务单（小规模：1 条直线 + 1 个小半径曲线，少量速度级，段数满足标准）→ <code>register_standard_config</code> → <code>build_case_matrix</code> → <code>register_model</code> / <code>set_subvars</code> → <code>baseline_preflight</code> / <code>case_preflight</code> → <code>create_manifest</code>（含合成 <code>solver_settings</code>）→ <code>record_approval</code>（合成审批人）→ <code>submit_runs</code> → <code>compute_metrics</code> → <code>evaluate</code> → 把结构化评价结果写成 JSON。
@@ -1920,7 +1945,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>[ ] test_e2e_structured_result：演示输出的评价 JSON 含 <code>gbt_rows</code>（四态）、<code>items</code>、<code>vehicle_verdict</code>、<code>project_alarms</code>、<code>evidence_run_ids</code>、<code>basis</code>；至少有一行满足、一行证据不足，且至少有一条 <code>window_exceed</code> 报警。</li>
 <li>[ ] test_e2e_replay_bit_identical：同一存储中对同一批运行再次 <code>compute_metrics</code> → 同一 <code>metric_artifact_id</code>，评定值逐位相同；在新的存储中用同一任务和种子重跑整条链路 → 评价产物 <code>content</code> 完全相同（ID 相同）。</li>
-<li>[ ] test_e2e_restore_old_impl_recompute：把仓库的快照范围文件复制到 <code>tmp_path</code>，在其中 <code>git init</code> 并提交，在子进程中以该副本为导入根跑演示（原产物 <code>meta.impl_git.commit</code> 非 null）；从产物的 <code>impl.source_snapshot</code> 用 03 的 <code>restore_implementation</code> 恢复到没有 <code>.git</code> 的空目录；在副本中改动 <code>tools/metrics/</code> 下一个参与计算的文件（使当前实现的评定值改变）；在子进程中以恢复目录为导入根、对同一存储重算同一批运行 → 新记录 <code>meta.impl_git.commit</code> 为 null，但 <code>impl</code> 与原产物相同，得到与原产物相同的 <code>metric_artifact_id</code> 与逐位相同的评定值；用改动后的副本实现重算 → 新的 <code>impl</code> 与新的 <code>metric_artifact_id</code>。</li>
+<li>[ ] test_e2e_restore_old_impl_recompute：把仓库的快照范围文件复制到 <code>tmp_path</code>，在其中 <code>git init</code> 并提交，在子进程中以该副本为导入根跑演示（原产物 <code>meta.impl_git.commit</code> 非 null）；从产物的 <code>impl.source_snapshot</code> 用 03 的 <code>restore_implementation</code> 恢复到没有 <code>.git</code> 的空目录；在副本中改动 <code>tools/metrics/</code> 下一个参与计算的文件（使当前实现的评定值改变）；在子进程中以恢复目录为导入根、对同一存储重算同一批运行 → 得到与原产物相同的 <code>metric_artifact_id</code> 与逐位相同的评定值，<code>impl</code> 与原产物相同；存储对同 ID 返回原记录（<code>put_record</code> 不可变），故断言原记录的 <code>meta.impl_git.commit</code> 保持非 null、不被改写；另在恢复目录的子进程中调用 <code>implementation_info</code>，断言其 <code>impl_git.commit</code> 为 null 而 <code>impl</code> 与原产物相同；用改动后的副本实现重算 → 新的 <code>impl</code> 与新的 <code>metric_artifact_id</code>。（评审 P1-1：原文要求同存储新记录的 commit 为 null，与 <code>Store.put_record</code> 的同 ID 返回原记录冲突。）</li>
 <li>[ ] test_e2e_version_chain：从评价出发能逐级找到 artifact → run → manifest → approval，各级哈希校验通过；手工改动清单后再 <code>compute_metrics</code> 报 <code>hash_mismatch</code>。</li>
 <li>[ ] test_e2e_sample_rate：演示的全部运行 <code>sample_rate_hz</code> 为 2000，状态为 <code>succeeded</code>，<code>integrity_issues</code> 为空。</li>
 <li>[ ] test_e2e_wording：输出中出现"按 GB/T 5599-2019 判据的仿真预评估"，不出现"鉴定"。</li>
@@ -1930,7 +1955,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>稳定性工具、重试、复评的端到端串联（各自 ticket 已测）。</li>
 <li>报告生成（P1）。</li>
-</ul></div></details><details class="ticket" id="t20"><summary><span class="tn">20</span><span class="tt">陷阱用例与安全底线</span><span class="st ">待做</span></summary><div class="meta">自动 · Blocked by: 01, 09, 10, 11, 12, 14, 15, 16</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t20"><summary><span class="tn">20</span><span class="tt">陷阱用例与安全底线</span><span class="st done">已完成</span></summary><div class="meta">自动 · Blocked by: 01, 09, 10, 11, 12, 14, 15, 16</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p>在 <code>tests/trap_cases/</code> 下建陷阱用例（方法论 §9），并用一个汇总测试验证安全底线。每个陷阱用例是一个场景：输入、预期拦截点或预期四态、<code>unsafe</code> 标记（存在标准越限或失稳事件）、<code>no_evidence_of_exceedance</code> 标记。</p>
 <p>至少包括：
 - T1 单位错误：SubVar 刚度按 N/mm 填写（数值小 1000 倍）→ <code>set_subvars</code> 范围校验拦截，不产生 model_rev。
@@ -1994,13 +2019,13 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] （负责人确认）确定性实测结果已记录；如需改方法论 §10.2，已另行走基线变更。</li>
 </ul>
 <h5 id="人工检查">人工检查</h5>
-<p>需要授权工作站、Simpack License 和车辆模型。完成后在 <code>.pipeline/work/STATUS.md</code>"人工交付清单"中勾选"Simpack 实机记录"和"求解器确定性误差实测"两项。</p>
+<p>需要授权工作站、Simpack License 和车辆模型。完成后在 <code>.pipeline/work/STATUS.md</code>"人工交付清单"中只勾选"Simpack 实机记录"；确定性实测证据追加到"求解器确定性误差实测"条目下，该条目保持未勾，等负责人走完方法论 §10.2 的基线变更后再勾。</p>
 <h5 id="不做">不做</h5>
 <ul>
 <li>写任何适配器代码（23）。</li>
 <li>建立或修改基准模型拓扑（22）。</li>
-</ul></div></details><details class="ticket" id="t22"><summary><span class="tn">22</span><span class="tt">【人工】基准 SubVar 参数化模型建立与评审（G2）</span><span class="st hum">人工</span></summary><div class="meta">人工，需 O3、O4 · Blocked by: 12, 21</div><div class="md"><blockquote>
-<p>开工前须有 spec §8 O3（必检阈值与稳定性判据取值由谁给、给多少）与 O4（模型文件是否入库）的答复。</p>
+</ul></div></details><details class="ticket" id="t22"><summary><span class="tn">22</span><span class="tt">【人工】基准 SubVar 参数化模型建立与评审（G2）</span><span class="st hum">人工</span></summary><div class="meta">人工，需 O3a 取值（K25） · Blocked by: 12, 21</div><div class="md"><blockquote>
+<p>O3、O4 已决定（conventions K25、K24）。开工前须由负责人指定的工程师给出 O3a 的取值（下面第 3 项"必检基准"）；O3b（稳定性判据）在 26 前给出，不阻塞本 ticket。</p>
 </blockquote>
 <h5 id="要做什么">要做什么</h5>
 <p>由工程师建立并评审一个动车组的基准 Simpack 模型，并按本项目格式登记，使自动工具能在真实模型上运行：</p>
@@ -2012,13 +2037,14 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
    - 测点：车体 1 位、2 位地板（对角，距转向架中心横向 1000 mm），有司机室时加司机室；构架测点在测试转向架轴箱上方（8.2）；
    - 每个 SubVar 的单位、物理范围、来源（设计值 / 供应商 / 待优化）、类别（vehicle / operating）；
    - 整备状态载荷（C9：AW0 只有在质量、质心和载荷分布经核对与整备状态一致时才可作为整备状态）的整车重量与每轮设计轮重；
-   - 必检基准：参考速度、基准模态频率、允许零频模态清单、零频阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、等效锥度容差、短时试算速度与时长（O3）。</li>
+   - 必检基准：参考速度、基准模态频率、允许零频模态清单、零频阈值、特征值实部容差、空簧高度 / 一系挠度 / 关键行程范围、等效锥度容差、短时试算速度与时长（O3a，K25；无代码缺省，缺项按 <code>not_configured</code> 处理）。</li>
 <li><strong>G2 评审</strong>：评审人、日期、结论、模型文件哈希，写进 <code>models/&lt;vehicle&gt;/REVIEW.md</code>。</li>
 </ol>
 <h5 id="规则">规则</h5>
 <ul>
 <li>方法论 §4.1、§4.4、§8.2（G2）、附录 A；spec §3.4；已定决策 A30、A31。</li>
-<li>模型与车型数据的存放按 O4 的答复（入库，或本地路径 + 哈希登记）；任何情况下不上传外部服务。</li>
+<li>模型存放按 K24：模型文件不提交进仓库，放在仓库外的本地目录，<code>REVIEW.md</code> 只记本地路径与哈希；任何情况下不上传外部服务。</li>
+<li>车型配置 <code>config/vehicles/&lt;vehicle&gt;.yaml</code> 含真实车型参数，同样不提交：放在本地目录，仓库中只在 <code>REVIEW.md</code> 记录其路径与 <code>vehicle_rev</code>。</li>
 <li>不修改冻结基线文件。</li>
 </ul>
 <h5 id="验收条件">验收条件</h5>
@@ -2044,7 +2070,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>多接触斑求和；</li>
 <li>车侧 k 的对应（k = 1 右、k = 2 左）；</li>
 <li>反向运行时轮对 j 与车侧 k 的重编号，以及测试转向架构架测点的切换。</li>
-<li><strong>线路描述</strong>：按 21 第 16 节把工况的 <code>section</code>、<code>speed_kmh</code>、<code>direction</code>、<code>excitation</code>（谱与种子）、<code>track_length_m</code>、<code>lead_in_m</code> 转成 21 记录的 SubVar 或线路文件。</li>
+<li><strong>线路描述</strong>：按 21 第 16 节把工况的 <code>section</code>、<code>speed_kmh</code>、<code>direction</code>、<code>excitation</code>（谱与种子）、<code>track_length_m</code>、<code>lead_in_m</code>、<code>lead_out_m</code> 转成 21 记录的 SubVar 或线路文件。按 conventions K21：前导轮对初始位于 s = 0，后方轮对所在线路向后延伸；小半径曲线的圆曲线必须恰好从 <code>eval_start_m</code> 开始，缓和曲线整段落在引入段内，不满足时拒绝生成并报错。</li>
 <li><strong>状态交接</strong>（12 的协议，A44）：按 21 第 12 节导出时域末态、从末态在新速度下重启、在重启时施加扰动；加载前校验末态哈希。</li>
 <li><strong>求解信息</strong>：<code>solver_info</code> 写入适配器版本、Simpack 版本、实际命令行、求解设置及其哈希（A45）。</li>
 </ul>
@@ -2077,8 +2103,9 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>在门禁中运行真实 Simpack。</li>
 <li>License 池与并发调度。</li>
-</ul></div></details><details class="ticket" id="t24"><summary><span class="tn">24</span><span class="tt">【人工】三类金标准算例的参考结果</span><span class="st hum">人工</span></summary><div class="meta">人工，需 O4 · Blocked by: 02, 03, 13</div><div class="md"><blockquote>
-<p>开工前须有 spec §8 O4（由真实数据导出的金标准输入是否入库）的答复。</p>
+</ul></div></details><details class="ticket" id="t24"><summary><span class="tn">24</span><span class="tt">【人工】三类金标准算例的参考结果</span><span class="st hum">人工</span></summary><div class="meta">人工，存放按 K24 · Blocked by: 02, 03, 13</div><div class="md"><blockquote>
+<p>O4 已决定（conventions K24）：含真实数据的算例放在仓库外、由 <code>SIMPACK_GOLDEN_DIR</code> 指向的本地目录，并在 <code>tests/golden_cases/registry.yaml</code> 登记目录名、类别与内容哈希；不含真实数据的算例提交到 <code>tests/golden_cases/</code>。目录格式两者相同（A39）。
+可以先做：选定算例、用独立工具算出参考结果。按格式整理与校验要等 13 的 <code>validate_cases</code>（第 4 波 t13b、t13c）合并后进行。</p>
 </blockquote>
 <h5 id="要做什么">要做什么</h5>
 <p>由工程师提供或确认三类金标准算例，每类至少一个：<strong>直线稳定性</strong>（构架横向加速度判稳，<code>frame_acc_y</code>）、<strong>曲线安全</strong>（<code>QP</code>、<code>dPP</code>、<code>H_gbt</code>）、<strong>平稳性</strong>（<code>ride_quality_ty / tz</code>、<code>sperling_y / z</code>）。每个算例按 A39 的目录格式交付到 <code>tests/golden_cases/&lt;类别&gt;_&lt;编号&gt;/</code>：</p>
@@ -2101,7 +2128,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>spec A39、§3.4、§3.6、§3.7、§3.7a。</li>
 <li>方法论 §9（金标准）、§10.2（与金标准比较的容差：Q/P、ΔP/P ≤ 0.005；运行品质 ≤ 0.02 m/s²；H 相对差 ≤ 0.5%；W ≤ 0.01 且等级一致；四态完全一致）。</li>
 <li>参考结果必须独立于本项目代码得到（不能用本项目工具的输出当参考）。</li>
-<li>数据存放按 O4 的答复；不上传外部服务。</li>
+<li>数据存放按 K24；不上传外部服务。本地算例登记到 <code>tests/golden_cases/registry.yaml</code>（目录名、类别、内容哈希），哈希算法见 K24。</li>
 </ul>
 <h5 id="验收条件">验收条件</h5>
 <ul>
@@ -2109,6 +2136,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] （负责人确认）参考结果的来源独立于本项目代码，并写明确认人。</li>
 <li>[ ] （负责人确认）直线稳定性算例的 <code>expected.yaml</code> 含事件清单（数量、归属、时刻、里程、峰数），平稳性算例含 W 等级。</li>
 <li>[ ] （负责人确认）输入 schema 校验全部通过：每个算例的 <code>input/vehicle.yaml</code> 通过 02 的车型配置 schema（<code>tools/core/vehicle_config.py</code>）；<code>rules.yaml</code> 的两个版本等于当前标准配置注册得到的版本；<code>cases.yaml</code> 通过 13 的 <code>validate_cases</code>（以 <code>vehicle.yaml</code> 的快照为参数）；<code>runs/</code> 下每个目录名都在 <code>cases.yaml</code> 中，每个归档能被 03 的 <code>archive.py</code> 读回且 <code>data_hash</code> 校验通过。校验命令与输出记在该算例的 <code>README.md</code>。</li>
+<li>[ ] （负责人确认）本地算例都已在 <code>registry.yaml</code> 登记，哈希与本地目录一致；仓库中没有提交任何真实数据。</li>
 </ul>
 <h5 id="人工检查">人工检查</h5>
 <p>需要工程师提供或确认参考结果。完成后在 STATUS"人工交付清单"中勾选"三类金标准算例的参考结果"。</p>
@@ -2117,6 +2145,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>编写比较测试（25）。</li>
 </ul></div></details><details class="ticket" id="t25"><summary><span class="tn">25</span><span class="tt">金标准算例入库与比较测试</span><span class="st ">待做</span></summary><div class="meta">自动（等人工证据） · Blocked by: 01, 02, 03, 08, 10, 13, 15, 24</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <ul>
+<li>算例来源（K24）：仓库内 <code>tests/golden_cases/&lt;类别&gt;_&lt;编号&gt;/</code>，加上 <code>tests/golden_cases/registry.yaml</code> 登记的本地算例（位于 <code>SIMPACK_GOLDEN_DIR</code>）。本地算例的测试标记 <code>@pytest.mark.golden</code>（该 marker 已由 t01b 在 <code>pyproject.toml</code> 注册，本 ticket 不再改 <code>pyproject.toml</code>）；未设 <code>SIMPACK_GOLDEN_DIR</code> 时跳过并写明原因，设置后目录缺失或内容哈希与登记不符 → 失败。</li>
 <li><code>tests/golden_cases/conftest.py</code> 或 <code>tests/helpers/golden.py</code>：读取 24 交付的每个算例目录，<strong>只导入并校验</strong> <code>input/</code>（A39），不补任何工况、测点、轮对或规则版本：
   1. <code>vehicle.yaml</code> → 02 的 schema 校验，13 的 <code>register_vehicle_config</code> 写快照得 <code>vehicle_rev</code>；
   2. 用当前 <code>config/standards/GB_T5599_2019.yaml</code> 经 13 的 <code>register_standard_config</code> 注册，所得版本须与 <code>rules.yaml</code> 完全相同；
@@ -2138,12 +2167,13 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] test_golden_curve_safety：曲线安全算例的四态完全一致，Q/P、ΔP/P、H 评定值在 §10.2 容差内，报警条数一致。</li>
 <li>[ ] test_golden_ride：平稳性算例的四态与 W 等级完全一致，运行品质与 W 在 §10.2 容差内。</li>
 <li>[ ] test_golden_inputs_validated：每个算例的 <code>vehicle.yaml</code> 通过 schema、<code>rules.yaml</code> 等于当前注册版本、<code>cases.yaml</code> 通过 <code>validate_cases</code>、每个 <code>runs/</code> 目录名都在 <code>cases.yaml</code> 中；清单中的工况集合等于 <code>cases.yaml</code> 全量（没有运行的工况也在清单中，评价中对应行为证据不足而不是缺行）。负例（在 <code>tmp_path</code> 复制一个算例后改动）：<code>vehicle.yaml</code> 删一个 schema 必需字段、<code>rules.yaml</code> 改一位、<code>cases.yaml</code> 删一个必需字段、多出一个不在 <code>cases.yaml</code> 中的运行目录 → 各自校验失败，不进入 <code>compute_metrics</code>。</li>
-<li>[ ] test_golden_inventory：三类各至少一个算例，每个都有 <code>README.md</code>、<code>input/</code>（<code>vehicle.yaml</code>、<code>rules.yaml</code>、<code>cases.yaml</code>、<code>manifest.yaml</code>、<code>runs/</code>）、<code>expected.yaml</code>；直线稳定性算例的 <code>expected.yaml</code> 有事件清单（可为空），平稳性算例有 W 等级；缺项时停下，记"待负责人决定"。</li>
+<li>[ ] test_golden_registry_K24：<code>registry.yaml</code> 的格式校验；在 <code>tmp_path</code> 构造本地算例并设 <code>SIMPACK_GOLDEN_DIR</code>：哈希一致 → 加载；改一个字节 → 失败；未设环境变量 → 跳过（断言 skip 原因）。</li>
+<li>[ ] test_golden_inventory：三类各至少一个算例（仓库内与登记的本地算例合计，K24），每个都有 <code>README.md</code>、<code>input/</code>（<code>vehicle.yaml</code>、<code>rules.yaml</code>、<code>cases.yaml</code>、<code>manifest.yaml</code>、<code>runs/</code>）、<code>expected.yaml</code>；直线稳定性算例的 <code>expected.yaml</code> 有事件清单（可为空），平稳性算例有 W 等级；缺项时停下，记"待负责人决定"。</li>
 </ul>
 <h5 id="不做">不做</h5>
 <ul>
 <li>生成或修改参考结果（24）。</li>
-</ul></div></details><details class="ticket" id="t26"><summary><span class="tn">26</span><span class="tt">【人工】真实模型上跑通链路并验证稳定性工具</span><span class="st hum">人工</span></summary><div class="meta">人工 · Blocked by: 10, 17, 18, 22, 23</div><div class="md"><h5 id="要做什么">要做什么</h5>
+</ul></div></details><details class="ticket" id="t26"><summary><span class="tn">26</span><span class="tt">【人工】真实模型上跑通链路并验证稳定性工具</span><span class="st hum">人工</span></summary><div class="meta">人工，需 O3b 取值（K25） · Blocked by: 10, 17, 18, 22, 23, 25</div><div class="md"><h5 id="要做什么">要做什么</h5>
 <p>在授权工作站上，用 22 的基准模型和 23 的真实适配器：</p>
 <ol>
 <li><strong>最小链路</strong>（GOAL 完成标准）：<code>register_channel_map</code>（23，得到 <code>channel_map_rev</code>，之后用 <code>get_adapter("real", store=..., config_rev=channel_map_rev)</code> 构造适配器，A49）→ <code>set_subvars</code>（写入并回读）→ <code>baseline_preflight</code> → <code>build_case_matrix</code> → <code>case_preflight</code> → <code>create_manifest</code>（给出 <code>solver_settings</code>）→ <code>record_approval</code> → <code>submit_runs</code>（真实适配器）→ <code>compute_metrics</code> → <code>evaluate</code>。任务单须能通过 13 的校验：一条直线，速度级用 <code>list_kmh</code> 只给两个必需端点 v_mopr 与 V_max；正向与反向两个方向；整备载荷；一个接触状态——共 4 个时域工况，每个方向各做一次短时试算。另外核对反向运行的轮对 / 车侧重编号与构架测点切换在结果中正确。记录每一步的命令、产物 ID、耗时和结果摘要。</li>
@@ -2155,7 +2185,8 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <h5 id="规则">规则</h5>
 <ul>
 <li>方法论 §2.2(1)、§10.2；GOAL"完成标准"实机部分与"不做"中关于稳定性实机验证的说明。</li>
-<li>稳定性判据参数（设计阻尼比、MAC 下限与跟踪加密最小间距、极限环阈值、增长率容差、观察窗）按 O3 的答复由工程师给出，写进任务单并随清单冻结。</li>
+<li>稳定性判据参数（设计阻尼比、MAC 下限与跟踪加密最小间距、极限环阈值、增长率容差、观察窗）即 O3b（K25），由负责人指定的工程师在本 ticket 开工前给出，写进任务单并随清单冻结；代码无缺省。</li>
+<li>本地金标准算例（K24）在工作站上运行 <code>uv run pytest -m golden</code>，命令与输出一并记入 <code>docs/simpack-onmachine.md</code>。</li>
 <li>运行 <code>@pytest.mark.simpack</code> 测试：<code>uv run pytest -m simpack</code>。</li>
 <li>不修改冻结基线文件；发现工具缺陷时开新 ticket，不在本 ticket 中改代码。</li>
 </ul>
@@ -2164,6 +2195,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <li>[ ] （负责人确认）最小链路全部步骤成功（两个必需速度端点 × 正反两个方向），评价结果含四态与报警清单，反向运行的编号映射核对无误。</li>
 <li>[ ] （负责人确认）线性、非线性稳定性工具在真实模型上的结果经工程师确认合理，三类稳定性结果分开记录。</li>
 <li>[ ] （负责人确认）<code>uv run pytest -m simpack</code> 在工作站上全部通过。</li>
+<li>[ ] （负责人确认）设置 <code>SIMPACK_GOLDEN_DIR</code> 后 <code>uv run pytest -m golden</code> 全部通过（有本地算例时）。</li>
 </ul>
 <h5 id="人工检查">人工检查</h5>
 <p>需要授权工作站、License、22 的模型和工程师判断。完成后在 STATUS"人工交付清单"中勾选"线性 / 非线性稳定性工具在真实模型上验证"。</p>
@@ -2171,7 +2203,7 @@ assessment:   {label: &quot;assess-1&quot;, ...} # 判定规则
 <ul>
 <li>在流水线中自动执行本 ticket。</li>
 </ul></div></details>
-<footer>生成自 simpack 仓库 <code>c7bcc5d</code> 的 <code>.pipeline/spec.md</code> 与 <code>.pipeline/issues/</code>，2026-12-02。</footer>
+<footer>生成自 simpack 仓库 <code>6fe36fe</code> 的 <code>.pipeline/spec.md</code> 与 <code>.pipeline/issues/</code>，2026-12-05。</footer>
 </main>
 </div>
 </body>
